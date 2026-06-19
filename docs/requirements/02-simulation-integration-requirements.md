@@ -412,10 +412,26 @@ trades.csv
 
 ```text
 docs/quant_trading_acceptance/simulation_config.example.json
+docs/quant_trading_acceptance/handoff_config.example.json
 docs/quant_trading_acceptance/simulation_input_spec.md
-scripts/quant_trading_offline_sim.py
+docs/quant_trading_acceptance/handoff_bridge.md
 data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv
+data/quant_trading_acceptance/us_daily_2021_2024/manifest.json
+adapters/handoff_protocol_http_shim.py
+src/qua_trade/reference/simulator.py
+src/qua_trade/suites/simulation/http_suite.py
+src/qua_trade/suites/decision/handoff_bridge.py
+src/qua_trade/cli.py
+```
+
+本地可复现命令：
+
+```bash
+PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json
+PYTHONPATH=src python3 -m qua_trade.cli accept-simulation-http --target http://127.0.0.1:8000 --config docs/quant_trading_acceptance/simulation_config.example.json
+PYTHONPATH=src python3 -m qua_trade.cli evaluate-handoff --target http://127.0.0.1:8000 --config docs/quant_trading_acceptance/handoff_config.example.json --request-timestamp 2025-01-02T21:30:00Z --data-cutoff-timestamp 2024-12-31T21:00:00Z
 ```
 
 参考实现只用于定义接口和验收基线。被验收系统可以使用完全不同的内部实现，只要满足本文档的输入、执行、输出和正确性要求。
 
+当前仓库内置的 `us_daily_2021_2024.csv` 覆盖示例配置中的 SPY、QQQ、AAPL、MSFT 在 `2021-01-04` 到 `2024-12-31` 的 Yahoo 日线数据；`manifest.json` 记录来源 URL、每个标的的起止日期、行数和哈希。该数据用于合同、输出和复现性测试，不能作为投资收益证据。更大股票池或生产验收仍应使用经来源、授权、版本和哈希记录的数据集。

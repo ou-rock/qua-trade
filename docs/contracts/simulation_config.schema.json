@@ -121,6 +121,34 @@
           "title": "Type",
           "type": "string"
         },
+        "short_window": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "短期均线窗口，sma_crossover 策略使用",
+          "title": "Short Window"
+        },
+        "long_window": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "长期均线窗口，sma_crossover 策略使用",
+          "title": "Long Window"
+        },
         "parameters": {
           "additionalProperties": true,
           "description": "策略超参数，由具体策略自由定义",

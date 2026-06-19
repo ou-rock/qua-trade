@@ -2,7 +2,16 @@ import os
 import json
 from qua_trade.contracts.simulation import SimulationConfig, Metrics, EquityCurveRow, TradeRow
 from qua_trade.contracts.market_data import MarketDataRow
-from qua_trade.contracts.decision import DecisionRequest, DecisionResponse, OrderRequest, OrderResponse, AuditEntry
+from qua_trade.contracts.decision import (
+    AcceptanceVerdict,
+    DecisionEvaluateRequest,
+    DecisionEvaluateResponse,
+    DecisionRequest,
+    DecisionResponse,
+    OrderRequest,
+    OrderResponse,
+    AuditEntry,
+)
 
 EXPORT_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../../../docs/contracts")
@@ -19,6 +28,9 @@ def export_all_schemas():
         "market_data_row.schema.json": MarketDataRow,
         "decision_request.schema.json": DecisionRequest,
         "decision_response.schema.json": DecisionResponse,
+        "decision_evaluate_request.schema.json": DecisionEvaluateRequest,
+        "decision_evaluate_response.schema.json": DecisionEvaluateResponse,
+        "acceptance_verdict.schema.json": AcceptanceVerdict,
         "order_request.schema.json": OrderRequest,
         "order_response.schema.json": OrderResponse,
         "audit_entry.schema.json": AuditEntry,

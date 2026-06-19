@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field
+import datetime as dt
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Dict, Any, Optional
 from enum import Enum
 
@@ -18,8 +19,30 @@ class DataSpec(BaseModel):
     end_date: str = Field(..., description="仿真结束日期，YYYY-MM-DD")
     symbols: List[str] = Field(..., description="仿真股票池")
 
+    @field_validator("start_date", "end_date")
+    @classmethod
+    def validate_date(cls, value: str) -> str:
+        dt.date.fromisoformat(value)
+        return value
+
+    @field_validator("symbols")
+    @classmethod
+    def validate_symbols(cls, value: List[str]) -> List[str]:
+        symbols = [item.strip().upper() for item in value if item and item.strip()]
+        if not symbols:
+            raise ValueError("data.symbols must not be empty")
+        return symbols
+
+    @model_validator(mode="after")
+    def validate_date_range(self) -> "DataSpec":
+        if dt.date.fromisoformat(self.start_date) > dt.date.fromisoformat(self.end_date):
+            raise ValueError("data.start_date must be <= data.end_date")
+        return self
+
 class StrategySpec(BaseModel):
     type: str = Field(..., description="策略类型")
+    short_window: Optional[int] = Field(None, gt=0, description="短期均线窗口，sma_crossover 策略使用")
+    long_window: Optional[int] = Field(None, gt=0, description="长期均线窗口，sma_crossover 策略使用")
     parameters: Dict[str, Any] = Field(
         default_factory=dict, 
         description="策略超参数，由具体策略自由定义"
@@ -66,6 +89,11 @@ class Metrics(BaseModel):
     trades: int
     commission_bps: float
     slippage_bps: float
+    max_position_pct_observed: float = Field(
+        default=0.0,
+        ge=0.0,
+        description="仿真过程中观察到的最大单标的净值占比",
+    )
 
 class EquityCurveRow(BaseModel):
     date: str = Field(..., description="交易日期 YYYY-MM-DD")

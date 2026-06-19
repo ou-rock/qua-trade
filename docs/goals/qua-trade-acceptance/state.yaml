@@ -5,7 +5,7 @@ goal:
   slug: "qua-trade-acceptance"
   kind: specific
   tranche: "Audit qua-trade against the quant simulation acceptance requirements, complete safe local fixes needed for a coherent acceptance surface, verify with reproducible commands, and produce a final verdict."
-  status: active
+  status: done
   oracle:
     signal: "Final audit maps docs/requirements, docs/contracts, prototypes/CLI/tests, sample simulation or acceptance commands, and any acceptance report to a pass/conditional-pass/fail verdict."
     cadence: "after each Worker package and at final audit"
@@ -64,13 +64,13 @@ visual_board:
     url: null
     command: "npx goalbuddy board docs/goals/qua-trade-acceptance"
 
-active_task: T001
+active_task: null
 
 tasks:
   - id: T001
     type: scout
     assignee: Scout
-    status: active
+    status: done
     reasoning_hint: medium
     objective: "Map the current qua-trade acceptance surface and verification commands without editing files."
     inputs:
@@ -91,12 +91,48 @@ tasks:
       - "Evidence for JSON input schema, output schema, data schema, execution entrypoint, and tests."
       - "Gaps ranked by acceptance impact."
       - "Candidate Worker slices with likely allowed_files and verification commands."
-    receipt: null
+    receipt:
+      result: done
+      summary: "Mapped the current acceptance surface. The repo has requirement docs, pydantic contract models, generated JSON schemas, and passing contract/CLI stub tests, but no tracked sample data/config/output acceptance directory and no production simulation runner beyond a CLI stub."
+      evidence:
+        - "docs/requirements/02-simulation-integration-requirements.md defines required simulation JSON, data schema, executable entrypoint, outputs, error codes, and SIM-001..SIM-010 acceptance cases."
+        - "src/qua_trade/contracts/simulation.py and docs/contracts/*.schema.json provide config, metrics, trade, equity-curve, market-data, decision, order, and audit schemas."
+        - "src/qua_trade/cli.py only prints a stub message; python3 -m qua_trade.cli fails in an uninstalled checkout unless PYTHONPATH=src is set."
+        - "prototypes/quant_trading_offline_sim.py contains reusable offline SMA simulation behavior with previous-close signals, next-open fills, costs, and metrics/trades/equity outputs."
+        - "prototypes/download_us_market_data_stooq.py can download 2021-2024 US daily data, but data/ is absent in the current worktree and network-dependent generation is not a deterministic local acceptance proof."
+        - "docs/requirements/02-simulation-integration-requirements.md references docs/quant_trading_acceptance/* and data/quant_trading_acceptance/* artifacts that are not present."
+        - "python3 -m pytest passed 7 tests; python3 -m pytest tests/test_contracts.py -v passed 6 tests; PYTHONPATH=src python3 -m qua_trade.cli exits 0 with stub output."
+      gaps_ranked:
+        - "Blocker: no production CLI command runs SIM-001 sample simulation from a standard JSON config."
+        - "Blocker: sample simulation config, deterministic local sample data, sample outputs, and acceptance report are missing from tracked docs/data paths."
+        - "Major: current tests only cover contract validation and stub CLI, not SIM-001..SIM-010 behavior."
+        - "Major: contract config expects strategy.parameters while the requirements example uses strategy.short_window/long_window directly; the prototype expects the direct fields."
+      candidate_worker_slices:
+        - id: "W1"
+          objective: "Promote a deterministic local simulation acceptance vertical slice into production CLI/tests/docs using existing prototype behavior."
+          allowed_files:
+            - "src/qua_trade/cli.py"
+            - "src/qua_trade/contracts/simulation.py"
+            - "tests/test_cli.py"
+            - "tests/test_contracts.py"
+            - "docs/requirements/02-simulation-integration-requirements.md"
+            - "docs/quant_trading_acceptance/**"
+            - "data/quant_trading_acceptance/**"
+          verify:
+            - "python3 -m pytest"
+            - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+        - id: "W2"
+          objective: "Add final acceptance report mapping requirements and commands to a verdict after the executable sample surface is coherent."
+          allowed_files:
+            - "docs/quant_trading_acceptance/acceptance_report.md"
+            - "docs/goals/qua-trade-acceptance/state.yaml"
+          verify:
+            - "python3 -m pytest"
 
   - id: T002
     type: judge
     assignee: Judge
-    status: queued
+    status: done
     reasoning_hint: high
     objective: "Judge whether the current project already satisfies the simulation integration acceptance requirements and select the first safe Worker slice if not."
     inputs:
@@ -116,41 +152,142 @@ tasks:
       - "allowed_files."
       - "verify commands."
       - "stop_if conditions."
-    receipt: null
+    receipt:
+      result: done
+      decision: "fail_current_evidence"
+      full_outcome_complete: false
+      rationale: "The current project has useful contract definitions and passing narrow tests, but it does not satisfy the simulation integration oracle because SIM-001 cannot be run through production code, required sample artifacts are absent, and the CLI is only a stub. The largest safe useful next slice is to productize a deterministic local simulation acceptance surface rather than add another small contract-only change."
+      top_acceptance_gaps:
+        - "No production entrypoint executes a standard simulation_config JSON and writes metrics.json, trades.csv, and equity_curve.csv."
+        - "No tracked sample simulation config, deterministic data fixture, sample output directory, or input spec under the docs/data paths referenced by the requirements."
+        - "No tests cover successful simulation execution, missing data.path, missing symbols, invalid prices, reproducibility, cost monotonicity, position-limit behavior, unsupported strategy, or output-write failure."
+        - "Schema/config shape is inconsistent: pydantic SimulationConfig uses strategy.parameters while the requirement example and prototype use direct short_window/long_window keys."
+      selected_worker:
+        task: T003
+        objective: "Build a deterministic local simulation acceptance vertical slice: production CLI run-simulation command, reusable simulator implementation, sample config/data/docs artifacts, schema alignment, and focused tests for the SIM acceptance cases that can be proven locally."
+        allowed_files:
+          - "src/qua_trade/cli.py"
+          - "src/qua_trade/contracts/simulation.py"
+          - "src/qua_trade/contracts/jsonschema.py"
+          - "src/qua_trade/reference/**"
+          - "tests/test_cli.py"
+          - "tests/test_contracts.py"
+          - "tests/test_simulation_acceptance.py"
+          - "docs/contracts/**"
+          - "docs/requirements/02-simulation-integration-requirements.md"
+          - "docs/quant_trading_acceptance/**"
+          - "data/quant_trading_acceptance/**"
+        verify:
+          - "python3 -m pytest"
+          - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          - "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+        stop_if:
+          - "Need network, brokerage credentials, or live trading access."
+          - "Need to edit files outside selected_worker.allowed_files."
+          - "Cannot produce deterministic local data without making false real-market-data claims."
+          - "Verification fails twice with different root causes."
 
   - id: T003
     type: worker
     assignee: Worker
-    status: queued
+    status: done
     reasoning_hint: medium
-    objective: "Execute the first acceptance-surface fix selected by Judge."
-    allowed_files: []
-    verify: []
+    objective: "Build a deterministic local simulation acceptance vertical slice: production CLI run-simulation command, reusable simulator implementation, sample config/data/docs artifacts, schema alignment, and focused tests for the SIM acceptance cases that can be proven locally."
+    allowed_files:
+      - "src/qua_trade/cli.py"
+      - "src/qua_trade/contracts/simulation.py"
+      - "src/qua_trade/contracts/jsonschema.py"
+      - "src/qua_trade/reference/**"
+      - "tests/test_cli.py"
+      - "tests/test_contracts.py"
+      - "tests/test_simulation_acceptance.py"
+      - "docs/contracts/**"
+      - "docs/requirements/02-simulation-integration-requirements.md"
+      - "docs/quant_trading_acceptance/**"
+      - "data/quant_trading_acceptance/**"
+    verify:
+      - "python3 -m pytest"
+      - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+      - "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
     stop_if:
       - "Need files outside allowed_files."
       - "Need network, brokerage credentials, or live trading access."
       - "The selected acceptance behavior is ambiguous."
       - "Verification fails twice with different root causes."
-    receipt: null
+      - "Cannot produce deterministic local data without making false real-market-data claims."
+    receipt:
+      result: done
+      changed_files:
+        - "src/qua_trade/cli.py"
+        - "src/qua_trade/contracts/simulation.py"
+        - "src/qua_trade/reference/__init__.py"
+        - "src/qua_trade/reference/simulator.py"
+        - "tests/test_cli.py"
+        - "tests/test_simulation_acceptance.py"
+        - "docs/contracts/simulation_config.schema.json"
+        - "docs/contracts/metrics.schema.json"
+        - "docs/requirements/02-simulation-integration-requirements.md"
+        - "docs/quant_trading_acceptance/simulation_config.example.json"
+        - "docs/quant_trading_acceptance/simulation_input_spec.md"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/metrics.json"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/trades.csv"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/equity_curve.csv"
+        - "data/quant_trading_acceptance/sample_daily_ohlcv.csv"
+      commands:
+        - cmd: "python3 -m pytest tests/test_cli.py tests/test_simulation_acceptance.py -q"
+          status: pass
+          output: "12 passed in 0.10s"
+        - cmd: "python3 -m pytest"
+          status: pass
+          output: "18 passed in 0.10s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=11545.54; metrics/trades/equity_curve written under docs/quant_trading_acceptance/simulation_runs/latest"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+          status: pass
+          output: "Exported 10 JSON schema files under docs/contracts"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-acceptance/state.yaml"
+          status: pass
+          output: "ok=true after correcting T003 active status"
+      summary: "Added a production run-simulation CLI and reference simulator, aligned SimulationConfig with the documented direct SMA window fields, added deterministic local sample data/config/input spec/output artifacts, and expanded tests across runnable simulation, error codes, reproducibility, cost monotonicity, position limit, date range, unsupported strategy, and output-write failure. The fixture is explicitly labeled as non-real market data. Optional ruff check was attempted but ruff is not installed, so it is not used as pass/fail evidence."
 
   - id: T004
     type: worker
     assignee: Worker
-    status: queued
+    status: done
     reasoning_hint: medium
-    objective: "Produce or update the acceptance report only after the schema, script, and verification surface is coherent."
-    allowed_files: []
-    verify: []
+    objective: "Produce the acceptance report mapping simulation requirements, commands, evidence, known limitations, and a pass/conditional-pass/fail verdict."
+    allowed_files:
+      - "docs/quant_trading_acceptance/acceptance_report.md"
+      - "docs/goals/qua-trade-acceptance/state.yaml"
+    verify:
+      - "python3 -m pytest"
+      - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+      - "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-acceptance/state.yaml"
     stop_if:
       - "T002/T003 evidence is insufficient."
       - "Need owner decision on pass vs conditional-pass language."
       - "Need files outside allowed_files."
-    receipt: null
+    receipt:
+      result: done
+      changed_files:
+        - "docs/quant_trading_acceptance/acceptance_report.md"
+      commands:
+        - cmd: "python3 -m pytest"
+          status: pass
+          output: "18 passed in 0.09s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=11545.54"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-acceptance/state.yaml"
+          status: pass
+          output: "ok=true with active_task=T004"
+      summary: "Added docs/quant_trading_acceptance/acceptance_report.md with a conditional-pass verdict, requirement-to-evidence map, SIM-001..SIM-010 evidence map, correctness notes, and residual risks for real historical data provenance, run-level version metadata, black-box candidate integration, and corporate-action handling."
 
   - id: T999
     type: judge
     assignee: Judge
-    status: queued
+    status: done
     reasoning_hint: high
     objective: "Final audit: decide whether qua-trade is accepted, conditionally accepted, or rejected for the simulation integration tranche."
     inputs:
@@ -171,11 +308,58 @@ tasks:
       - "Commands reviewed."
       - "Residual risks."
       - "Next task if not complete."
-    receipt: null
+    receipt:
+      result: done
+      decision: complete
+      verdict: "conditionally_accepted"
+      full_outcome_complete: true
+      rationale: "The original tranche asked for a provable acceptance state, not all possible production trading features. Current evidence proves qua-trade has coherent simulation contracts, a production local run-simulation command, deterministic sample config/data/output artifacts, focused SIM-001..SIM-010 tests, fresh passing verification commands, and an acceptance report that maps requirements to evidence and residual risks. The verdict is conditional because the bundled acceptance run uses compact fixture data rather than a full source-tracked real 2021-2024 US market dataset, and external black-box candidate HTTP validation is not part of the implemented local reference surface."
+      evidence_paths:
+        - "docs/requirements/02-simulation-integration-requirements.md"
+        - "src/qua_trade/contracts/simulation.py"
+        - "src/qua_trade/reference/simulator.py"
+        - "src/qua_trade/cli.py"
+        - "docs/contracts/simulation_config.schema.json"
+        - "docs/contracts/metrics.schema.json"
+        - "docs/quant_trading_acceptance/simulation_config.example.json"
+        - "data/quant_trading_acceptance/sample_daily_ohlcv.csv"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/metrics.json"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/trades.csv"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/equity_curve.csv"
+        - "tests/test_simulation_acceptance.py"
+        - "docs/quant_trading_acceptance/acceptance_report.md"
+      commands_reviewed:
+        - cmd: "python3 -m pytest"
+          status: pass
+          output: "18 passed in 0.09s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=11545.54; metrics/trades/equity_curve paths emitted"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+          status: pass
+          output: "Exported 10 JSON schema files"
+        - cmd: "git diff --check"
+          status: pass
+          output: "no whitespace errors"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-acceptance/state.yaml"
+          status: pass
+          output: "ok=true with active_task=T999 before final closure"
+      residual_risks:
+        - "Full production/customer acceptance still requires a source-tracked real 2021-2024 US market dataset or an explicit waiver."
+        - "metrics.json does not yet emit explicit engine/data/schema version metadata."
+        - "The local reference simulator is not a full external-candidate HTTP black-box acceptance suite."
+        - "Corporate-action adjustment-basis handling remains a future requirement before split/dividend-sensitive real-data acceptance."
+        - "An untracked Yahoo dataset is present at data/quant_trading_acceptance/us_daily_2021_2024/, but its manifest covers only 2021-01-04..2021-01-20 and is not proof of full 2021-2024 data coverage."
+      next_task_if_not_complete: null
 
 checks:
   dirty_fingerprint: unknown
   last_verification:
-    result: unknown
-    task: null
-    commands: []
+    result: pass
+    task: T999
+    commands:
+      - "python3 -m pytest"
+      - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+      - "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+      - "git diff --check"
+      - "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-acceptance/state.yaml"

@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+from qua_trade.contracts.decision import AcceptanceVerdict, DecisionEvaluateRequest, DecisionEvaluateResponse
 from qua_trade.contracts.market_data import MarketDataRow
 from qua_trade.contracts.simulation import SimulationConfig, ErrorCode
 
@@ -94,3 +95,64 @@ def test_simulation_config_valid():
 def test_error_code_enum():
     assert ErrorCode.INVALID_CONFIG == "INVALID_CONFIG"
     assert ErrorCode.LOOKAHEAD_RISK == "LOOKAHEAD_RISK"
+
+
+def test_decision_evaluate_contract_accepts_handoff_bridge_payload():
+    request = DecisionEvaluateRequest(
+        request_id="eval-001",
+        suite="decision",
+        mode="mock",
+        request_timestamp="2021-01-20T21:30:00Z",
+        data_cutoff_timestamp="2021-01-20T21:00:00Z",
+        symbols=["AAPL"],
+        market_data={
+            "AAPL": [
+                {
+                    "date": "2021-01-20",
+                    "symbol": "AAPL",
+                    "open": 128.660004,
+                    "high": 132.490005,
+                    "low": 128.550003,
+                    "close": 132.029999,
+                    "adjusted_close": 128.28656,
+                    "volume": 104319500,
+                    "source": "yahoo",
+                }
+            ]
+        },
+    )
+
+    assert request.suite == "decision"
+    assert request.market_data["AAPL"][0]["source"] == "yahoo"
+
+    response = DecisionEvaluateResponse(
+        status="success",
+        decisions={"AAPL": "hold"},
+        confidence=0.72,
+        evidence={
+            "AAPL": {
+                "classification_evidence": {
+                    "status": "ok",
+                    "classification": "stalwart",
+                    "data_source": "external_sec_edgar",
+                    "reference": "https://www.sec.gov/Archives/example/aapl-10k.htm",
+                    "confidence": "medium",
+                    "criteria": ["large profitable platform company with mature recurring demand"],
+                    "filing_timestamp": "2020-10-30T20:00:00Z",
+                }
+            }
+        },
+        audit={"request_id": "eval-001", "schema_version": "1.0"},
+    )
+    verdict = AcceptanceVerdict(
+        verdict="PASS",
+        findings=[],
+        scorecard={
+            "x_data_authenticity": 1.0,
+            "y_decision_quality": response.confidence,
+            "z_prediction_vs_actual": None,
+        },
+    )
+
+    assert response.evidence["AAPL"].classification_evidence.classification == "stalwart"
+    assert verdict.verdict == "PASS"

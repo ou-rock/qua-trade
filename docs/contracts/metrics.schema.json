@@ -58,6 +58,13 @@
     "slippage_bps": {
       "title": "Slippage Bps",
       "type": "number"
+    },
+    "max_position_pct_observed": {
+      "default": 0.0,
+      "description": "仿真过程中观察到的最大单标的净值占比",
+      "minimum": 0.0,
+      "title": "Max Position Pct Observed",
+      "type": "number"
     }
   },
   "required": [
