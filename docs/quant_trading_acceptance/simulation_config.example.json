@@ -1,0 +1,29 @@
+{
+  "request_id": "sim-yahoo-2021-2024-sample",
+  "data": {
+    "path": "data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv",
+    "start_date": "2021-01-04",
+    "end_date": "2024-12-31",
+    "symbols": ["SPY", "QQQ", "AAPL", "MSFT"]
+  },
+  "strategy": {
+    "type": "sma_crossover",
+    "short_window": 3,
+    "long_window": 5
+  },
+  "portfolio": {
+    "initial_cash": 100000.0,
+    "max_position_pct": 0.2
+  },
+  "costs": {
+    "commission_bps": 1.0,
+    "slippage_bps": 5.0
+  },
+  "execution": {
+    "signal_timing": "previous_close",
+    "fill_price": "next_open"
+  },
+  "output": {
+    "dir": "docs/quant_trading_acceptance/simulation_runs/latest"
+  }
+}

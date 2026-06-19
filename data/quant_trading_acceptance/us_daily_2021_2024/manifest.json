@@ -1,0 +1,46 @@
+{
+  "combined": {
+    "file": "data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv",
+    "rows": 4020,
+    "sha256": "c523055c6b50ff943c4fe53add5ccaff3dd20e878376a480c5d418a95281710f"
+  },
+  "end": "2024-12-31",
+  "generated_at": "2026-06-19T13:58:48.574673+00:00",
+  "source": "yahoo",
+  "source_url_template": "https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=history&includeAdjustedClose=true",
+  "start": "2021-01-04",
+  "symbols": {
+    "AAPL": {
+      "file": "data/quant_trading_acceptance/us_daily_2021_2024/AAPL.csv",
+      "first_date": "2021-01-04",
+      "last_date": "2024-12-31",
+      "rows": 1005,
+      "sha256": "186961c848385191275c91f737112442b84477821b04956a0635ecfa2e2c81a3",
+      "source_url": "https://query2.finance.yahoo.com/v8/finance/chart/AAPL?period1=1609718400&period2=1735689600&interval=1d&events=history&includeAdjustedClose=true"
+    },
+    "MSFT": {
+      "file": "data/quant_trading_acceptance/us_daily_2021_2024/MSFT.csv",
+      "first_date": "2021-01-04",
+      "last_date": "2024-12-31",
+      "rows": 1005,
+      "sha256": "1105934fa209ff61531e53b5593728cb7e7cd1e30088ae6b23f672227a237197",
+      "source_url": "https://query2.finance.yahoo.com/v8/finance/chart/MSFT?period1=1609718400&period2=1735689600&interval=1d&events=history&includeAdjustedClose=true"
+    },
+    "QQQ": {
+      "file": "data/quant_trading_acceptance/us_daily_2021_2024/QQQ.csv",
+      "first_date": "2021-01-04",
+      "last_date": "2024-12-31",
+      "rows": 1005,
+      "sha256": "62be91fae7757fd524c40a1c65e230d131a289898d6983d296935d6575ed9725",
+      "source_url": "https://query2.finance.yahoo.com/v8/finance/chart/QQQ?period1=1609718400&period2=1735689600&interval=1d&events=history&includeAdjustedClose=true"
+    },
+    "SPY": {
+      "file": "data/quant_trading_acceptance/us_daily_2021_2024/SPY.csv",
+      "first_date": "2021-01-04",
+      "last_date": "2024-12-31",
+      "rows": 1005,
+      "sha256": "ebc1696d753373a786dcda89c66239abe4f32df7cf8d3a30d5201e44f83cdbde",
+      "source_url": "https://query2.finance.yahoo.com/v8/finance/chart/SPY?period1=1609718400&period2=1735689600&interval=1d&events=history&includeAdjustedClose=true"
+    }
+  }
+}
