@@ -1,0 +1,40 @@
+{
+  "properties": {
+    "order_id": {
+      "description": "系统内部订单唯一 ID",
+      "title": "Order Id",
+      "type": "string"
+    },
+    "symbol": {
+      "description": "交易标的代码",
+      "title": "Symbol",
+      "type": "string"
+    },
+    "side": {
+      "description": "交易方向: buy/sell",
+      "title": "Side",
+      "type": "string"
+    },
+    "shares": {
+      "description": "订单股数",
+      "exclusiveMinimum": 0,
+      "title": "Shares",
+      "type": "integer"
+    },
+    "price": {
+      "description": "限价单报价",
+      "exclusiveMinimum": 0,
+      "title": "Price",
+      "type": "number"
+    }
+  },
+  "required": [
+    "order_id",
+    "symbol",
+    "side",
+    "shares",
+    "price"
+  ],
+  "title": "OrderRequest",
+  "type": "object"
+}

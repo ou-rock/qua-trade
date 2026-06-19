@@ -1,0 +1,81 @@
+{
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "strategy": {
+      "title": "Strategy",
+      "type": "string"
+    },
+    "start_date": {
+      "title": "Start Date",
+      "type": "string"
+    },
+    "end_date": {
+      "title": "End Date",
+      "type": "string"
+    },
+    "symbols": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Symbols",
+      "type": "array"
+    },
+    "initial_cash": {
+      "title": "Initial Cash",
+      "type": "number"
+    },
+    "final_equity": {
+      "title": "Final Equity",
+      "type": "number"
+    },
+    "total_return": {
+      "title": "Total Return",
+      "type": "number"
+    },
+    "cagr": {
+      "title": "Cagr",
+      "type": "number"
+    },
+    "max_drawdown": {
+      "title": "Max Drawdown",
+      "type": "number"
+    },
+    "annualized_sharpe": {
+      "title": "Annualized Sharpe",
+      "type": "number"
+    },
+    "trades": {
+      "title": "Trades",
+      "type": "integer"
+    },
+    "commission_bps": {
+      "title": "Commission Bps",
+      "type": "number"
+    },
+    "slippage_bps": {
+      "title": "Slippage Bps",
+      "type": "number"
+    }
+  },
+  "required": [
+    "request_id",
+    "strategy",
+    "start_date",
+    "end_date",
+    "symbols",
+    "initial_cash",
+    "final_equity",
+    "total_return",
+    "cagr",
+    "max_drawdown",
+    "annualized_sharpe",
+    "trades",
+    "commission_bps",
+    "slippage_bps"
+  ],
+  "title": "Metrics",
+  "type": "object"
+}

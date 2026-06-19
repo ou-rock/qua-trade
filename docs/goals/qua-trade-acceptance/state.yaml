@@ -1,0 +1,181 @@
+version: 2
+
+goal:
+  title: "Qua Trade 项目验收"
+  slug: "qua-trade-acceptance"
+  kind: specific
+  tranche: "Audit qua-trade against the quant simulation acceptance requirements, complete safe local fixes needed for a coherent acceptance surface, verify with reproducible commands, and produce a final verdict."
+  status: active
+  oracle:
+    signal: "Final audit maps docs/requirements, docs/contracts, prototypes/CLI/tests, sample simulation or acceptance commands, and any acceptance report to a pass/conditional-pass/fail verdict."
+    cadence: "after each Worker package and at final audit"
+    final_proof: "Tests and relevant sample commands pass or blockers are documented, and the final Judge/PM receipt records full_outcome_complete: true with evidence paths."
+  intake:
+    original_request: "如果要验收这个项目,写一个 goal 出来 /goal"
+    interpreted_outcome: "Create an executable GoalBuddy board to validate whether qua-trade is customer-acceptance-ready for quant trading simulation integration."
+    input_shape: specific
+    audience: "project owner / customer acceptance reviewer"
+    authority: requested
+    proof_type: review
+    completion_proof: "A final acceptance audit with reproducible command evidence and a clear pass/conditional-pass/fail verdict."
+    likely_misfire: "Only writing planning docs or only running tests without mapping results to acceptance requirements and simulation integration proof."
+    blind_spots_considered:
+      - "Historical market data provenance and reproducibility."
+      - "Lookahead bias prevention."
+      - "Trading costs and slippage in simulation."
+      - "Input and output schema coherence."
+      - "Error handling and no-go behavior."
+      - "CLI/API execution entrypoint."
+      - "Tests covering contracts and acceptance cases."
+      - "No live trading or brokerage access."
+    existing_plan_facts:
+      - "User wants checklist, scripts, test cases, real 2021-2024 US stock data, JSON simulation inputs, and requirements for external simulation integration."
+      - "Current repo appears to contain docs/requirements, docs/contracts, prototypes, pyproject.toml, and tests."
+
+rules:
+  pm_owns_state: true
+  one_active_task: true
+  max_write_workers: 1
+  no_implementation_without_worker_or_pm_task: true
+  no_completion_without_judge_or_pm_audit: true
+  planning_is_not_completion: true
+  queued_required_worker_blocks_completion: true
+  continuous_until_full_outcome: true
+  missing_input_or_credentials_do_not_stop_goal: true
+  preserve_and_validate_existing_plan: true
+  intake_misfire_must_be_audited: true
+  goal_pressure_requires_oracle: true
+  no_completion_on_weak_proof: true
+  slice_policy:
+    max_consecutive_tiny_tasks: 2
+    prefer_vertical_slices: true
+    judge_picks_largest_safe_slice: true
+    worker_completes_whole_slice: true
+
+agents:
+  scout: installed
+  worker: installed
+  judge: installed
+
+visual_board:
+  selected: none
+  local:
+    status: not_requested
+    url: null
+    command: "npx goalbuddy board docs/goals/qua-trade-acceptance"
+
+active_task: T001
+
+tasks:
+  - id: T001
+    type: scout
+    assignee: Scout
+    status: active
+    reasoning_hint: medium
+    objective: "Map the current qua-trade acceptance surface and verification commands without editing files."
+    inputs:
+      - "README.md"
+      - "pyproject.toml"
+      - "docs/requirements/"
+      - "docs/contracts/"
+      - "prototypes/"
+      - "tests/"
+    constraints:
+      - "Read-only."
+      - "Do not edit implementation, docs, tests, or generated files."
+      - "Prefer concrete file-path evidence and command names."
+      - "Do not use network or brokerage access."
+    expected_output:
+      - "Repo acceptance surface map."
+      - "Available verification commands."
+      - "Evidence for JSON input schema, output schema, data schema, execution entrypoint, and tests."
+      - "Gaps ranked by acceptance impact."
+      - "Candidate Worker slices with likely allowed_files and verification commands."
+    receipt: null
+
+  - id: T002
+    type: judge
+    assignee: Judge
+    status: queued
+    reasoning_hint: high
+    objective: "Judge whether the current project already satisfies the simulation integration acceptance requirements and select the first safe Worker slice if not."
+    inputs:
+      - "T001 receipt"
+      - "docs/requirements/02-simulation-integration-requirements.md"
+      - "docs/contracts/"
+      - "tests/"
+    constraints:
+      - "Read-only."
+      - "Do not implement."
+      - "Compare evidence to the goal oracle, not just to generic repo health."
+      - "Pick the largest safe useful Worker slice with explicit allowed_files, verify commands, and stop_if."
+    expected_output:
+      - "pass | conditional_pass | fail for current evidence."
+      - "Top acceptance gaps."
+      - "Exact Worker objective if work is needed."
+      - "allowed_files."
+      - "verify commands."
+      - "stop_if conditions."
+    receipt: null
+
+  - id: T003
+    type: worker
+    assignee: Worker
+    status: queued
+    reasoning_hint: medium
+    objective: "Execute the first acceptance-surface fix selected by Judge."
+    allowed_files: []
+    verify: []
+    stop_if:
+      - "Need files outside allowed_files."
+      - "Need network, brokerage credentials, or live trading access."
+      - "The selected acceptance behavior is ambiguous."
+      - "Verification fails twice with different root causes."
+    receipt: null
+
+  - id: T004
+    type: worker
+    assignee: Worker
+    status: queued
+    reasoning_hint: medium
+    objective: "Produce or update the acceptance report only after the schema, script, and verification surface is coherent."
+    allowed_files: []
+    verify: []
+    stop_if:
+      - "T002/T003 evidence is insufficient."
+      - "Need owner decision on pass vs conditional-pass language."
+      - "Need files outside allowed_files."
+    receipt: null
+
+  - id: T999
+    type: judge
+    assignee: Judge
+    status: queued
+    reasoning_hint: high
+    objective: "Final audit: decide whether qua-trade is accepted, conditionally accepted, or rejected for the simulation integration tranche."
+    inputs:
+      - "All done task receipts."
+      - "Last verification commands and outputs."
+      - "Current diff or generated acceptance report."
+      - "Goal oracle."
+    constraints:
+      - "Read-only."
+      - "Do not implement."
+      - "Reject completion if required Worker work remains queued or active."
+      - "Reject completion if tests or sample commands are unrun without a documented blocker."
+      - "Reject completion if the verdict is not mapped to concrete evidence."
+    expected_output:
+      - "accepted | conditionally_accepted | rejected."
+      - "full_outcome_complete: true | false."
+      - "Evidence paths."
+      - "Commands reviewed."
+      - "Residual risks."
+      - "Next task if not complete."
+    receipt: null
+
+checks:
+  dirty_fingerprint: unknown
+  last_verification:
+    result: unknown
+    task: null
+    commands: []

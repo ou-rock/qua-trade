@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "status": {
+      "description": "订单执行状态: filled/rejected/cancelled",
+      "title": "Status",
+      "type": "string"
+    },
+    "order_id": {
+      "description": "订单唯一 ID",
+      "title": "Order Id",
+      "type": "string"
+    },
+    "filled_shares": {
+      "default": 0,
+      "description": "实际成交股数",
+      "minimum": 0,
+      "title": "Filled Shares",
+      "type": "integer"
+    },
+    "filled_price": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "实际成交均价",
+      "title": "Filled Price"
+    },
+    "commission": {
+      "default": 0.0,
+      "description": "本次交易产生的真实佣金手续费",
+      "minimum": 0.0,
+      "title": "Commission",
+      "type": "number"
+    }
+  },
+  "required": [
+    "status",
+    "order_id"
+  ],
+  "title": "OrderResponse",
+  "type": "object"
+}

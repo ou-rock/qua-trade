@@ -1,0 +1,107 @@
+{
+  "properties": {
+    "date": {
+      "description": "行情日期 YYYY-MM-DD",
+      "title": "Date",
+      "type": "string"
+    },
+    "symbol": {
+      "description": "标的代码",
+      "title": "Symbol",
+      "type": "string"
+    },
+    "open": {
+      "description": "开盘价，必须为正数",
+      "exclusiveMinimum": 0,
+      "title": "Open",
+      "type": "number"
+    },
+    "high": {
+      "description": "最高价，必须为正数",
+      "exclusiveMinimum": 0,
+      "title": "High",
+      "type": "number"
+    },
+    "low": {
+      "description": "最低价，必须为正数",
+      "exclusiveMinimum": 0,
+      "title": "Low",
+      "type": "number"
+    },
+    "close": {
+      "description": "收盘价，必须为正数",
+      "exclusiveMinimum": 0,
+      "title": "Close",
+      "type": "number"
+    },
+    "volume": {
+      "description": "成交量，非负",
+      "minimum": 0,
+      "title": "Volume",
+      "type": "number"
+    },
+    "adjusted_close": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "前复权/后复权收盘价",
+      "title": "Adjusted Close"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "数据来源标识",
+      "title": "Source"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "计价货币",
+      "title": "Currency"
+    },
+    "exchange": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "交易所",
+      "title": "Exchange"
+    }
+  },
+  "required": [
+    "date",
+    "symbol",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "title": "MarketDataRow",
+  "type": "object"
+}

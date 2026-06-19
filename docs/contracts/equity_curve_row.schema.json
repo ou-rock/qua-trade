@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "date": {
+      "description": "交易日期 YYYY-MM-DD",
+      "title": "Date",
+      "type": "string"
+    },
+    "equity": {
+      "description": "当前总净值",
+      "title": "Equity",
+      "type": "number"
+    },
+    "cash": {
+      "description": "当前剩余现金",
+      "title": "Cash",
+      "type": "number"
+    },
+    "active_positions": {
+      "description": "当前持有仓位标的数量",
+      "title": "Active Positions",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "date",
+    "equity",
+    "cash",
+    "active_positions"
+  ],
+  "title": "EquityCurveRow",
+  "type": "object"
+}

@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "CostsSpec": {
+      "properties": {
+        "commission_bps": {
+          "description": "手续费费率（基点，BPS）",
+          "minimum": 0,
+          "title": "Commission Bps",
+          "type": "number"
+        },
+        "slippage_bps": {
+          "description": "滑点损耗（基点，BPS）",
+          "minimum": 0,
+          "title": "Slippage Bps",
+          "type": "number"
+        }
+      },
+      "required": [
+        "commission_bps",
+        "slippage_bps"
+      ],
+      "title": "CostsSpec",
+      "type": "object"
+    },
+    "DataSpec": {
+      "properties": {
+        "path": {
+          "description": "历史行情数据路径或数据集 ID",
+          "title": "Path",
+          "type": "string"
+        },
+        "start_date": {
+          "description": "仿真开始日期，YYYY-MM-DD",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "description": "仿真结束日期，YYYY-MM-DD",
+          "title": "End Date",
+          "type": "string"
+        },
+        "symbols": {
+          "description": "仿真股票池",
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "start_date",
+        "end_date",
+        "symbols"
+      ],
+      "title": "DataSpec",
+      "type": "object"
+    },
+    "ExecutionSpec": {
+      "properties": {
+        "signal_timing": {
+          "description": "信号触发时间点",
+          "title": "Signal Timing",
+          "type": "string"
+        },
+        "fill_price": {
+          "description": "成交价格撮合规则",
+          "title": "Fill Price",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signal_timing",
+        "fill_price"
+      ],
+      "title": "ExecutionSpec",
+      "type": "object"
+    },
+    "OutputSpec": {
+      "properties": {
+        "dir": {
+          "description": "结果输出目录或结果 ID",
+          "title": "Dir",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dir"
+      ],
+      "title": "OutputSpec",
+      "type": "object"
+    },
+    "PortfolioSpec": {
+      "properties": {
+        "initial_cash": {
+          "description": "初始资金",
+          "minimum": 0,
+          "title": "Initial Cash",
+          "type": "number"
+        },
+        "max_position_pct": {
+          "description": "单标的最大仓位比例，介于 0 到 1 之间",
+          "exclusiveMinimum": 0,
+          "maximum": 1.0,
+          "title": "Max Position Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "initial_cash",
+        "max_position_pct"
+      ],
+      "title": "PortfolioSpec",
+      "type": "object"
+    },
+    "StrategySpec": {
+      "properties": {
+        "type": {
+          "description": "策略类型",
+          "title": "Type",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "description": "策略超参数，由具体策略自由定义",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "StrategySpec",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "本次仿真的唯一 ID",
+      "title": "Request Id"
+    },
+    "data": {
+      "$ref": "#/$defs/DataSpec",
+      "description": "行情数据配置"
+    },
+    "strategy": {
+      "$ref": "#/$defs/StrategySpec",
+      "description": "策略配置"
+    },
+    "portfolio": {
+      "$ref": "#/$defs/PortfolioSpec",
+      "description": "组合风控配置"
+    },
+    "costs": {
+      "$ref": "#/$defs/CostsSpec",
+      "description": "交易成本配置"
+    },
+    "execution": {
+      "$ref": "#/$defs/ExecutionSpec",
+      "description": "执行和撮合契约"
+    },
+    "output": {
+      "$ref": "#/$defs/OutputSpec",
+      "description": "输出目标配置"
+    }
+  },
+  "required": [
+    "data",
+    "strategy",
+    "portfolio",
+    "costs",
+    "execution",
+    "output"
+  ],
+  "title": "SimulationConfig",
+  "type": "object"
+}

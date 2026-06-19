@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "date": {
+      "description": "成交日期 YYYY-MM-DD",
+      "title": "Date",
+      "type": "string"
+    },
+    "symbol": {
+      "description": "证券代码",
+      "title": "Symbol",
+      "type": "string"
+    },
+    "side": {
+      "description": "买卖方向: buy/sell",
+      "title": "Side",
+      "type": "string"
+    },
+    "shares": {
+      "description": "成交数量",
+      "title": "Shares",
+      "type": "integer"
+    },
+    "price": {
+      "description": "成交均价",
+      "title": "Price",
+      "type": "number"
+    },
+    "notional": {
+      "description": "名义成交额 (shares * price)",
+      "title": "Notional",
+      "type": "number"
+    },
+    "cost": {
+      "description": "交易成本 (含手续费和滑点)",
+      "title": "Cost",
+      "type": "number"
+    }
+  },
+  "required": [
+    "date",
+    "symbol",
+    "side",
+    "shares",
+    "price",
+    "notional",
+    "cost"
+  ],
+  "title": "TradeRow",
+  "type": "object"
+}

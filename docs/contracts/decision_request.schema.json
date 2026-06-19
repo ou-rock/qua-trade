@@ -1,0 +1,29 @@
+{
+  "properties": {
+    "request_id": {
+      "description": "唯一的决策请求 ID",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "data_date": {
+      "description": "决策基准交易日 YYYY-MM-DD",
+      "title": "Data Date",
+      "type": "string"
+    },
+    "symbols": {
+      "description": "待决策的证券标的列表",
+      "items": {
+        "type": "string"
+      },
+      "title": "Symbols",
+      "type": "array"
+    }
+  },
+  "required": [
+    "request_id",
+    "data_date",
+    "symbols"
+  ],
+  "title": "DecisionRequest",
+  "type": "object"
+}

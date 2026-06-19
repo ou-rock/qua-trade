@@ -1,0 +1,37 @@
+{
+  "properties": {
+    "status": {
+      "description": "决策状态: success/failed",
+      "title": "Status",
+      "type": "string"
+    },
+    "decisions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "各标的的推荐决策映射，如 AAPL: buy, MSFT: hold",
+      "title": "Decisions",
+      "type": "object"
+    },
+    "confidence": {
+      "description": "对本轮决策的综合置信度分数",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "audit": {
+      "additionalProperties": true,
+      "description": "包含审计和 replayed_from 快照信息的元数据",
+      "title": "Audit",
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "decisions",
+    "confidence"
+  ],
+  "title": "DecisionResponse",
+  "type": "object"
+}

@@ -1,0 +1,48 @@
+{
+  "properties": {
+    "skill": {
+      "description": "触发决策的策略技能组件 ID",
+      "title": "Skill",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "决策记录的时间戳",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "2.0",
+      "description": "使用的契约 Schema 版本",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "diff": {
+      "description": "状态变动差异 JSON Pointers",
+      "items": {
+        "type": "string"
+      },
+      "title": "Diff",
+      "type": "array"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "maxLength": 280,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "简短审计说明",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "skill",
+    "timestamp"
+  ],
+  "title": "AuditEntry",
+  "type": "object"
+}
