@@ -1,0 +1,36 @@
+{
+  "properties": {
+    "verdict": {
+      "description": "qua-trade 最终验收结论",
+      "enum": [
+        "PASS",
+        "CONDITIONAL",
+        "FAIL"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "findings": {
+      "description": "失败或条件通过原因",
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "scorecard": {
+      "additionalProperties": true,
+      "description": "X/Y/Z 分数卡",
+      "title": "Scorecard",
+      "type": "object"
+    }
+  },
+  "required": [
+    "verdict"
+  ],
+  "title": "AcceptanceVerdict",
+  "type": "object"
+}

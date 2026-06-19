@@ -1,0 +1,65 @@
+{
+  "properties": {
+    "request_id": {
+      "description": "唯一的评估请求 ID",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "suite": {
+      "const": "decision",
+      "default": "decision",
+      "description": "验收套件名称",
+      "title": "Suite",
+      "type": "string"
+    },
+    "mode": {
+      "description": "评估模式",
+      "enum": [
+        "mock",
+        "scripted",
+        "live"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "request_timestamp": {
+      "description": "物理请求时间戳",
+      "title": "Request Timestamp",
+      "type": "string"
+    },
+    "data_cutoff_timestamp": {
+      "description": "候选系统可使用数据的最晚物理时间",
+      "title": "Data Cutoff Timestamp",
+      "type": "string"
+    },
+    "symbols": {
+      "description": "待评估证券标的",
+      "items": {
+        "type": "string"
+      },
+      "title": "Symbols",
+      "type": "array"
+    },
+    "market_data": {
+      "additionalProperties": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "description": "按 symbol 分组的标准化行情快照",
+      "title": "Market Data",
+      "type": "object"
+    }
+  },
+  "required": [
+    "request_id",
+    "mode",
+    "request_timestamp",
+    "data_cutoff_timestamp",
+    "symbols"
+  ],
+  "title": "DecisionEvaluateRequest",
+  "type": "object"
+}

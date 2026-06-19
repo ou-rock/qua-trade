@@ -1,0 +1,377 @@
+version: 2
+
+goal:
+  title: "Qua Trade Real-Data and HTTP Black-Box Acceptance"
+  slug: "qua-trade-real-data-http-acceptance"
+  kind: specific
+  tranche: "Replace fixture-only acceptance with complete 2021-2024 real-data proof and add an external candidate HTTP black-box simulation suite."
+  status: done
+  oracle:
+    signal: "Final audit maps complete 2021-2024 real-data coverage, local sample run, external HTTP candidate suite, tests, commands, and acceptance report to an updated verdict."
+    cadence: "after each Worker package and at final audit"
+    final_proof: "Tests and sample commands pass, real-data manifest proves 2021-2024 coverage for configured symbols, HTTP candidate suite is exercised against a mock or reference HTTP candidate, and final receipt records full_outcome_complete: true."
+  intake:
+    original_request: "本地 deterministic 仿真验收链路已经可证明跑通；但样例数据需要用 完整 2021-2024 真实美股数据集，和外部 candidate HTTP 黑盒验收套件"
+    interpreted_outcome: "Upgrade the prior conditional acceptance to cover full real market data and black-box HTTP candidate validation."
+    input_shape: specific
+    audience: "project owner / customer acceptance reviewer"
+    authority: requested
+    proof_type: "test | artifact | review"
+    completion_proof: "Fresh commands and final report prove real-data coverage and HTTP black-box acceptance behavior."
+    likely_misfire: "Using the compact fixture or local reference simulator only, while claiming the real-data and external-candidate requirements are met."
+    blind_spots_considered:
+      - "Dataset may be partial, generated but untracked, or missing symbol/date coverage."
+      - "Network acquisition may be unavailable in sandbox and must be recorded honestly."
+      - "HTTP suite must validate through a black-box interface, not direct imports."
+      - "External candidate errors must map to stable acceptance error codes."
+
+rules:
+  pm_owns_state: true
+  one_active_task: true
+  max_write_workers: 1
+  no_implementation_without_worker_or_pm_task: true
+  no_completion_without_judge_or_pm_audit: true
+  planning_is_not_completion: true
+  queued_required_worker_blocks_completion: true
+  continuous_until_full_outcome: true
+  preserve_and_validate_existing_plan: true
+  goal_pressure_requires_oracle: true
+
+agents:
+  scout: installed
+  worker: installed
+  judge: installed
+
+visual_board:
+  selected: none
+  local:
+    status: not_requested
+    url: null
+    command: "npx goalbuddy board docs/goals/qua-trade-real-data-http-acceptance"
+
+active_task: null
+
+tasks:
+  - id: T001
+    type: scout
+    assignee: Scout
+    status: done
+    reasoning_hint: medium
+    objective: "Audit current real-data coverage, CLI/sample config usage, and any existing HTTP black-box suite surface without editing implementation files."
+    inputs:
+      - "data/quant_trading_acceptance/"
+      - "docs/quant_trading_acceptance/"
+      - "docs/requirements/02-simulation-integration-requirements.md"
+      - "src/qua_trade/"
+      - "tests/"
+      - "prototypes/"
+    constraints:
+      - "Read-only except this task receipt."
+      - "Do not implement."
+      - "Prefer concrete file paths and command evidence."
+      - "Do not use brokerage or live trading access."
+    expected_output:
+      - "Real-data coverage verdict for 2021-2024 configured symbols."
+      - "HTTP black-box suite existence verdict."
+      - "Available verification commands and current failures."
+      - "Largest safe Worker slice with allowed_files, verify, and stop_if."
+    receipt:
+      result: done
+      summary: "Current state does not satisfy the new tranche. The sample config points at a Yahoo-labeled real-data path, but the manifest/data only cover 2021-01-04..2021-01-20 for SPY/QQQ/AAPL/MSFT, not 2021-2024. The full pytest suite is red because tests/test_handoff_bridge.py imports qua_trade.suites.decision.handoff_bridge, which has no source module. No production source exists for external HTTP simulation or handoff acceptance beyond stale pycache and prototypes."
+      evidence:
+        - "data/quant_trading_acceptance/us_daily_2021_2024/manifest.json: source=yahoo, start=2021-01-04, end=2021-01-20, combined rows=48."
+        - "data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv: SPY/QQQ/AAPL/MSFT each have 12 rows from 2021-01-04 to 2021-01-20."
+        - "docs/quant_trading_acceptance/simulation_config.example.json uses that partial real-data path and 2021-01-04..2021-01-20 date range."
+        - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json passes with final_equity=100495.5, proving only the partial-date sample run."
+        - "python3 -m pytest errors during collection: ModuleNotFoundError for qua_trade.suites.decision.handoff_bridge from tests/test_handoff_bridge.py."
+        - "rg found prototype HTTP runner/mock server under prototypes/, but no tracked production HTTP candidate suite modules under src/qua_trade/suites or src/qua_trade/transport."
+      current_failures:
+        - "Real-data coverage is incomplete for the requested 2021-2024 window."
+        - "Full test suite is red due missing handoff_bridge implementation."
+        - "External candidate HTTP black-box acceptance suite is not present in production source."
+      candidate_worker_slices:
+        - id: "W1"
+          objective: "Acquire and verify the complete 2021-2024 Yahoo daily dataset for SPY/QQQ/AAPL/MSFT, update sample config/docs/report, and add coverage tests so fixture-only or partial real-data cannot pass as full evidence."
+          allowed_files:
+            - "data/quant_trading_acceptance/us_daily_2021_2024/**"
+            - "docs/quant_trading_acceptance/**"
+            - "docs/requirements/02-simulation-integration-requirements.md"
+            - "tests/test_simulation_acceptance.py"
+            - "tests/test_real_data_coverage.py"
+            - "prototypes/download_us_market_data_stooq.py"
+          verify:
+            - "python3 -m pytest tests/test_real_data_coverage.py tests/test_simulation_acceptance.py -q"
+            - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+        - id: "W2"
+          objective: "Implement the missing HTTP black-box candidate suite/bridge in production source and make the red HTTP tests pass."
+          allowed_files:
+            - "src/qua_trade/cli.py"
+            - "src/qua_trade/transport/**"
+            - "src/qua_trade/suites/**"
+            - "tests/test_handoff_bridge.py"
+            - "tests/test_http_candidate_suite.py"
+            - "docs/quant_trading_acceptance/**"
+          verify:
+            - "python3 -m pytest tests/test_handoff_bridge.py -q"
+            - "python3 -m pytest"
+
+  - id: T002
+    type: judge
+    assignee: Judge
+    status: done
+    reasoning_hint: high
+    objective: "Select the largest safe Worker slice that advances real-data and HTTP black-box acceptance."
+    inputs:
+      - "T001 receipt"
+      - "Goal oracle"
+    constraints:
+      - "Read-only."
+      - "Do not implement."
+      - "Reject fixture-only proof as completion."
+    expected_output:
+      - "Decision"
+      - "Exact Worker objective"
+      - "allowed_files"
+      - "verify"
+      - "stop_if"
+    receipt:
+      result: done
+      decision: "approved"
+      full_outcome_complete: false
+      rationale: "The first largest safe slice should close the real-data evidence gap because the sample config already points at the real-data path and the downloader prototype can likely produce the required artifact. This directly removes one condition from the prior acceptance report. The HTTP bridge remains required and should be the next Worker slice after data coverage is verified."
+      selected_worker:
+        task: T003
+        objective: "Acquire and verify complete 2021-2024 Yahoo daily data for SPY/QQQ/AAPL/MSFT, update sample config/docs/report to use the full window, and add tests that reject partial real-data coverage."
+        allowed_files:
+          - "data/quant_trading_acceptance/us_daily_2021_2024/**"
+          - "docs/quant_trading_acceptance/**"
+          - "docs/requirements/02-simulation-integration-requirements.md"
+          - "tests/test_simulation_acceptance.py"
+          - "tests/test_real_data_coverage.py"
+          - "prototypes/download_us_market_data_stooq.py"
+        verify:
+          - "python3 -m pytest tests/test_real_data_coverage.py tests/test_simulation_acceptance.py -q"
+          - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+        stop_if:
+          - "Network data acquisition is unavailable after escalation and no current local artifact proves full 2021-2024 coverage."
+          - "Need files outside allowed_files."
+          - "Cannot verify dataset provenance and date coverage."
+
+  - id: T003
+    type: worker
+    assignee: Worker
+    status: done
+    reasoning_hint: medium
+    objective: "Acquire and verify complete 2021-2024 Yahoo daily data for SPY/QQQ/AAPL/MSFT, update sample config/docs/report to use the full window, and add tests that reject partial real-data coverage."
+    allowed_files:
+      - "data/quant_trading_acceptance/us_daily_2021_2024/**"
+      - "docs/quant_trading_acceptance/**"
+      - "docs/requirements/02-simulation-integration-requirements.md"
+      - "tests/test_simulation_acceptance.py"
+      - "tests/test_real_data_coverage.py"
+      - "prototypes/download_us_market_data_stooq.py"
+    verify:
+      - "python3 -m pytest tests/test_real_data_coverage.py tests/test_simulation_acceptance.py -q"
+      - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+    stop_if:
+      - "Need files outside allowed_files."
+      - "Need unavailable network or credentials and no local workaround advances the goal."
+      - "Verification fails twice with different root causes."
+      - "Cannot verify dataset provenance and date coverage."
+    receipt:
+      result: done
+      changed_files:
+        - "data/quant_trading_acceptance/us_daily_2021_2024/AAPL.csv"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/MSFT.csv"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/QQQ.csv"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/SPY.csv"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/manifest.json"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv"
+        - "docs/quant_trading_acceptance/simulation_config.example.json"
+        - "docs/quant_trading_acceptance/simulation_input_spec.md"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/metrics.json"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/trades.csv"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/equity_curve.csv"
+        - "docs/quant_trading_acceptance/acceptance_report.md"
+        - "docs/requirements/02-simulation-integration-requirements.md"
+        - "tests/test_real_data_coverage.py"
+      commands:
+        - cmd: "python3 prototypes/download_us_market_data_stooq.py --source yahoo --start 2021-01-04 --end 2024-12-31 --symbols SPY,QQQ,AAPL,MSFT --out-dir data/quant_trading_acceptance/us_daily_2021_2024"
+          status: pass
+          output: "Downloaded Yahoo data with escalation after sandbox network denial: 1005 rows per SPY/QQQ/AAPL/MSFT, 4020 combined rows, 2021-01-04..2024-12-31."
+        - cmd: "python3 -m pytest tests/test_real_data_coverage.py tests/test_simulation_acceptance.py -q"
+          status: pass
+          output: "12 passed in 0.46s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=100946.51"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-real-data-http-acceptance/state.yaml"
+          status: pass
+          output: "ok=true with active_task=T003"
+      summary: "Replaced the partial January 2021 data proof with a full configured-symbol Yahoo daily dataset for 2021-01-04 through 2024-12-31, updated sample config/docs/report, generated full-window sample outputs, and added a real-data coverage test that fails on partial data."
+
+  - id: T004
+    type: worker
+    assignee: Worker
+    status: done
+    reasoning_hint: medium
+    objective: "Implement and verify the external HTTP black-box candidate acceptance surface so pytest is green and the CLI can evaluate an HTTP target without importing candidate code."
+    allowed_files:
+      - "src/qua_trade/cli.py"
+      - "src/qua_trade/contracts/decision.py"
+      - "src/qua_trade/contracts/jsonschema.py"
+      - "src/qua_trade/transport/**"
+      - "src/qua_trade/suites/**"
+      - "adapters/**"
+      - "tests/test_contracts.py"
+      - "tests/test_handoff_bridge.py"
+      - "tests/test_handoff_protocol_adapter.py"
+      - "tests/test_http_candidate_suite.py"
+      - "docs/quant_trading_acceptance/**"
+      - "docs/requirements/02-simulation-integration-requirements.md"
+      - "docs/goals/qua-trade-real-data-http-acceptance/state.yaml"
+    verify:
+      - "python3 -m pytest tests/test_handoff_bridge.py -q"
+      - "python3 -m pytest"
+      - "PYTHONPATH=src python3 -m qua_trade.cli evaluate-handoff --target <mock-target> --config docs/quant_trading_acceptance/simulation_config.example.json --request-timestamp 2021-01-20T21:30:00Z --data-cutoff-timestamp 2021-01-20T21:00:00Z"
+    stop_if:
+      - "Need files outside allowed_files."
+      - "Need to import candidate trading-system code instead of using HTTP."
+      - "Verification fails twice with different root causes."
+    receipt:
+      result: done
+      changed_files:
+        - "src/qua_trade/cli.py"
+        - "src/qua_trade/suites/simulation/__init__.py"
+        - "src/qua_trade/suites/simulation/http_suite.py"
+        - "src/qua_trade/suites/decision/__init__.py"
+        - "src/qua_trade/suites/decision/handoff_bridge.py"
+        - "adapters/handoff_protocol_http_shim.py"
+        - "adapters/README.md"
+        - "src/qua_trade/contracts/decision.py"
+        - "src/qua_trade/contracts/jsonschema.py"
+        - "tests/test_http_candidate_suite.py"
+        - "tests/test_handoff_bridge.py"
+        - "tests/test_handoff_protocol_adapter.py"
+        - "tests/test_contracts.py"
+        - "docs/quant_trading_acceptance/acceptance_report.md"
+        - "docs/quant_trading_acceptance/handoff_bridge.md"
+        - "docs/quant_trading_acceptance/handoff_config.example.json"
+        - "docs/quant_trading_acceptance/simulation_input_spec.md"
+        - "docs/requirements/02-simulation-integration-requirements.md"
+      commands:
+        - cmd: "python3 -m pytest tests/test_http_candidate_suite.py -q"
+          status: pass
+          output: "3 passed in 5.32s"
+        - cmd: "python3 -m pytest tests/test_handoff_bridge.py -q"
+          status: pass
+          output: "4 passed in 2.14s"
+        - cmd: "python3 -m pytest tests/test_handoff_protocol_adapter.py -q"
+          status: pass
+          output: "1 passed in 0.26s"
+        - cmd: "python3 -m pytest tests/test_http_candidate_suite.py tests/test_handoff_bridge.py -q"
+          status: pass
+          output: "7 passed in 4.95s"
+        - cmd: "python3 -m pytest"
+          status: pass
+          output: "29 passed in 5.42s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=100946.51"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli evaluate-handoff --target <real-adapter-target> --config docs/quant_trading_acceptance/handoff_config.example.json --request-timestamp 2025-01-02T21:30:00Z --data-cutoff-timestamp 2024-12-31T21:00:00Z --timeout-sec 120"
+          status: pass
+          output: "Against adapters/handoff_protocol_http_shim.py using /Users/pedan/.kiro/skills/_shared/handoff-protocol: verdict=PASS; AAPL/MSFT business_profile caches populated."
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-real-data-http-acceptance/state.yaml"
+          status: pass
+          output: "ok=true with active_task=T004"
+      summary: "Added the production HTTP simulation black-box suite and CLI command accept-simulation-http. The suite checks target /health for simulation.run, POSTs the standard simulation config to /simulations/run, validates inline metrics/trades/equity_curve artifacts, and fails schema mismatches. Also added the standalone external handoff-protocol HTTP shim, handoff company-symbol config, and CLI command evaluate-handoff, which builds /evaluate payloads from the real Yahoo dataset, validates /health decision.evaluate, rejects lookahead evidence and timeouts, and returns qua-trade verdicts. Verified both a subprocess fake handoff root and the real external handoff-protocol root. Updated report and requirements docs to include HTTP candidate and handoff-channel evidence."
+
+  - id: T999
+    type: judge
+    assignee: Judge
+    status: done
+    reasoning_hint: high
+    objective: "Final audit real-data and HTTP black-box acceptance completion."
+    inputs:
+      - "All done task receipts"
+      - "Fresh verification commands"
+      - "Acceptance report"
+      - "Goal oracle"
+    constraints:
+      - "Read-only."
+      - "Reject completion if real-data coverage or HTTP-suite evidence is missing or weak."
+      - "Reject completion if required Worker work remains queued or active."
+    expected_output:
+      - "complete | not_complete"
+      - "full_outcome_complete: true | false"
+      - "Evidence paths"
+      - "Missing evidence"
+    receipt:
+      result: done
+      decision: complete
+      full_outcome_complete: true
+      verdict: accepted
+      rationale: "The requested remaining conditions are now proven in current repository evidence: the configured sample data is a Yahoo daily-bar dataset covering 2021-01-04 through 2024-12-31 for SPY/QQQ/AAPL/MSFT, the local simulation sample runs on that full window, the repo has a production HTTP black-box simulation candidate suite plus CLI command that validates /health and /simulations/run without importing candidate code, and the handoff-protocol channel is wired through an external HTTP adapter plus evaluate-handoff command that posts real AAPL/MSFT market-data rows to /evaluate, calls the real handoff-protocol business-profile classifier, and emits a PASS qua-trade verdict."
+      evidence_paths:
+        - "data/quant_trading_acceptance/us_daily_2021_2024/manifest.json"
+        - "data/quant_trading_acceptance/us_daily_2021_2024/us_daily_2021_2024.csv"
+        - "docs/quant_trading_acceptance/simulation_config.example.json"
+        - "docs/quant_trading_acceptance/simulation_runs/latest/metrics.json"
+        - "src/qua_trade/suites/simulation/http_suite.py"
+        - "src/qua_trade/suites/decision/handoff_bridge.py"
+        - "adapters/handoff_protocol_http_shim.py"
+        - "src/qua_trade/cli.py"
+        - "tests/test_real_data_coverage.py"
+        - "tests/test_http_candidate_suite.py"
+        - "tests/test_handoff_bridge.py"
+        - "tests/test_handoff_protocol_adapter.py"
+        - "docs/quant_trading_acceptance/handoff_config.example.json"
+        - "docs/quant_trading_acceptance/handoff_bridge.md"
+        - "docs/quant_trading_acceptance/acceptance_report.md"
+      commands_reviewed:
+        - cmd: "python3 -m pytest"
+          status: pass
+          output: "29 passed in 5.42s"
+        - cmd: "python3 -m pytest tests/test_real_data_coverage.py tests/test_http_candidate_suite.py -q"
+          status: pass
+          output: "4 passed in 2.82s"
+        - cmd: "python3 -m pytest tests/test_handoff_bridge.py -q"
+          status: pass
+          output: "4 passed in 2.14s"
+        - cmd: "python3 -m pytest tests/test_handoff_protocol_adapter.py -q"
+          status: pass
+          output: "1 passed in 0.26s"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli evaluate-handoff --target <real-adapter-target> --config docs/quant_trading_acceptance/handoff_config.example.json --request-timestamp 2025-01-02T21:30:00Z --data-cutoff-timestamp 2024-12-31T21:00:00Z --timeout-sec 120"
+          status: pass
+          output: "Against adapters/handoff_protocol_http_shim.py using /Users/pedan/.kiro/skills/_shared/handoff-protocol: verdict=PASS"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+          status: pass
+          output: "status=completed; final_equity=100946.51"
+        - cmd: "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+          status: pass
+          output: "Exported 13 JSON schema files"
+        - cmd: "git diff --check"
+          status: pass
+          output: "no whitespace errors"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-real-data-http-acceptance/state.yaml"
+          status: pass
+          output: "ok=true with active_task=T999 before final closure"
+      residual_risks:
+        - "HTTP suite currently validates successful inline output artifacts and schema mismatch failures; future hardening can add every negative SIM case against remote candidates."
+        - "The handoff adapter is currently a foreground script; future work can package it as a supervised local service."
+        - "metrics.json still does not emit explicit engine/data/schema version metadata."
+        - "Corporate-action adjustment-basis handling remains future hardening beyond the current Yahoo adjusted-close fixture."
+      missing_evidence: []
+
+checks:
+  dirty_fingerprint: unknown
+  last_verification:
+    result: pass
+    task: T999
+    commands:
+      - "python3 -m pytest"
+      - "python3 -m pytest tests/test_real_data_coverage.py tests/test_http_candidate_suite.py -q"
+      - "PYTHONPATH=src python3 -m qua_trade.cli run-simulation --config docs/quant_trading_acceptance/simulation_config.example.json"
+      - "PYTHONPATH=src python3 -m qua_trade.contracts.jsonschema"
+      - "git diff --check"
+      - "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs docs/goals/qua-trade-real-data-http-acceptance/state.yaml"

@@ -1,0 +1,199 @@
+{
+  "$defs": {
+    "ClassificationEvidence": {
+      "properties": {
+        "status": {
+          "description": "classification evidence 状态",
+          "title": "Status",
+          "type": "string"
+        },
+        "classification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lynch 六分类",
+          "title": "Classification"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "证据来源",
+          "title": "Data Source"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "源引用 URL 或 URI",
+          "title": "Reference"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "证据置信度 low/medium/high",
+          "title": "Confidence"
+        },
+        "criteria": {
+          "description": "分类依据",
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "filing_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "财报或文件发布时间戳",
+          "title": "Filing Timestamp"
+        },
+        "publish_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "新闻或研究发布时间戳",
+          "title": "Publish Timestamp"
+        },
+        "cached_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "缓存生成日期",
+          "title": "Cached At"
+        },
+        "replayed_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "回放来源",
+          "title": "Replayed From"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "不可用或降级原因",
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ClassificationEvidence",
+      "type": "object"
+    },
+    "SymbolEvidence": {
+      "properties": {
+        "classification_evidence": {
+          "$ref": "#/$defs/ClassificationEvidence",
+          "description": "业务分类证据"
+        }
+      },
+      "required": [
+        "classification_evidence"
+      ],
+      "title": "SymbolEvidence",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "status": {
+      "description": "评估响应状态: success/failed",
+      "title": "Status",
+      "type": "string"
+    },
+    "decisions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "各标的推荐决策",
+      "title": "Decisions",
+      "type": "object"
+    },
+    "confidence": {
+      "description": "综合置信度",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SymbolEvidence"
+      },
+      "description": "按标的分组的证据",
+      "title": "Evidence",
+      "type": "object"
+    },
+    "audit": {
+      "additionalProperties": true,
+      "description": "评估审计信息",
+      "title": "Audit",
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "decisions",
+    "confidence"
+  ],
+  "title": "DecisionEvaluateResponse",
+  "type": "object"
+}

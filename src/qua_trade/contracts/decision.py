@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Literal
 
 class DecisionRequest(BaseModel):
     request_id: str = Field(..., description="唯一的决策请求 ID")
@@ -18,6 +18,46 @@ class DecisionResponse(BaseModel):
         default_factory=dict, 
         description="包含审计和 replayed_from 快照信息的元数据"
     )
+
+class DecisionEvaluateRequest(BaseModel):
+    request_id: str = Field(..., description="唯一的评估请求 ID")
+    suite: Literal["decision"] = Field("decision", description="验收套件名称")
+    mode: Literal["mock", "scripted", "live"] = Field(..., description="评估模式")
+    request_timestamp: str = Field(..., description="物理请求时间戳")
+    data_cutoff_timestamp: str = Field(..., description="候选系统可使用数据的最晚物理时间")
+    symbols: List[str] = Field(..., description="待评估证券标的")
+    market_data: Dict[str, List[Dict[str, Any]]] = Field(
+        default_factory=dict,
+        description="按 symbol 分组的标准化行情快照",
+    )
+
+class ClassificationEvidence(BaseModel):
+    status: str = Field(..., description="classification evidence 状态")
+    classification: Optional[str] = Field(None, description="Lynch 六分类")
+    data_source: Optional[str] = Field(None, description="证据来源")
+    reference: Optional[str] = Field(None, description="源引用 URL 或 URI")
+    confidence: Optional[str] = Field(None, description="证据置信度 low/medium/high")
+    criteria: List[str] = Field(default_factory=list, description="分类依据")
+    filing_timestamp: Optional[str] = Field(None, description="财报或文件发布时间戳")
+    publish_timestamp: Optional[str] = Field(None, description="新闻或研究发布时间戳")
+    cached_at: Optional[str] = Field(None, description="缓存生成日期")
+    replayed_from: Optional[str] = Field(None, description="回放来源")
+    reason: Optional[str] = Field(None, description="不可用或降级原因")
+
+class SymbolEvidence(BaseModel):
+    classification_evidence: ClassificationEvidence = Field(..., description="业务分类证据")
+
+class DecisionEvaluateResponse(BaseModel):
+    status: str = Field(..., description="评估响应状态: success/failed")
+    decisions: Dict[str, str] = Field(..., description="各标的推荐决策")
+    confidence: float = Field(..., ge=0.0, le=1.0, description="综合置信度")
+    evidence: Dict[str, SymbolEvidence] = Field(default_factory=dict, description="按标的分组的证据")
+    audit: Dict[str, Any] = Field(default_factory=dict, description="评估审计信息")
+
+class AcceptanceVerdict(BaseModel):
+    verdict: Literal["PASS", "CONDITIONAL", "FAIL"] = Field(..., description="qua-trade 最终验收结论")
+    findings: List[Dict[str, str]] = Field(default_factory=list, description="失败或条件通过原因")
+    scorecard: Dict[str, Any] = Field(default_factory=dict, description="X/Y/Z 分数卡")
 
 class OrderRequest(BaseModel):
     order_id: str = Field(..., description="系统内部订单唯一 ID")
