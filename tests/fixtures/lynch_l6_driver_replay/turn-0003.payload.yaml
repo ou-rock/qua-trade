@@ -1,0 +1,157 @@
+schema_version: '2.0'
+session:
+  id: c5a99517-166c-4fbe-9430-d6e4961bdbf9
+  persona_id: peter-lynch
+  created_at: '2026-06-20T04:00:00.000+00:00'
+  updated_at: '2026-06-20T04:30:00.000+00:00'
+  parent_session_id: null
+user:
+  preferences:
+    voice: persona
+    depth: standard
+    language: zh-CN
+    risk_tolerance: unspecified
+intent:
+  primary: screen_stocks
+  target_symbol: NVDA.US
+  target_industry: semiconductors
+  free_text: 刚才聊到一个投资疑问：NVDA.US（NVIDIA，semiconductors）值不值得看？现在进入林奇视角，第 1 轮：先读取上下文并接收
+    harness 前置取到的真实市场数据，给出第一轮入口判断。
+state:
+  framework_id: lynch-6-layer
+  position:
+    confirmed_layers:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    current_layer: 6
+  blocked_by: null
+collected_facts:
+  common: {}
+  lynch:
+    classification:
+      status: known
+      value: fast_grower
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0003.market-data.json classification_evidence simulator://stable-classification-profile/nvda.us;
+        upgraded_by=peter-lynch/thesis-deepdive; sidecar=turn-0003.market-data.json
+    peg:
+      status: known
+      value: 0.47
+      produced_by: peter-lynch/perspective
+      data_source: external_other
+      reference: turn-0003.market-data.json; pe=32.0761278843202 from longbridge;
+        revenue_growth_pct=68.3 from eastmoney/RPT_USF10_FN_GMAININDICATOR/OPERATE_INCOME
+    peg_method:
+      status: known
+      value: revenue_based
+      produced_by: peter-lynch/perspective
+      data_source: external_other
+      reference: turn-0003.market-data.json; revenue_source=eastmoney
+    two_minute_drill_passed:
+      status: known
+      value: true
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0003.market-data.json; pe=32.0761278843202; revenue_yoy_pct=65.47;
+        classification=fast_grower
+    thesis_status:
+      status: known
+      value: intact
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0003.market-data.json; revenue_yoy_pct=65.47; revenue_cagr_pct=68.3;
+        pe=32.0761278843202
+    sell_signals:
+      status: known
+      value:
+      - two consecutive quarters with revenue YoY below 60.5%
+      - forward P/E expansion above 48 without matching EPS growth
+      - two consecutive operating-margin contractions of >200bps
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0003.market-data.json; derived_from=revenue_yoy+pe+classification
+    tenbagger_potential:
+      status: known
+      value:
+        score: 7.9
+        score_basis: growth_yoy_avg + classification_base − pe_excess
+        next_review_trigger: next quarterly earnings or 15% price move from current
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0003.market-data.json; classification=fast_grower; tenbagger_score=7.9
+    historical_analogue:
+      status: known
+      value:
+        case_name: Hanes 1972-1977
+        year: 1972
+        lynch_action: early Magellan tenbagger
+        outcome_summary: 10x return on L'eggs pantyhose category creation
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_perplexity
+      reference: library:peter-lynch-magellan-case-review/data; classification=fast_grower;
+        industry=semiconductors
+routing:
+  next_skill: null
+  fallback_skill: null
+  reason: Lynch 6-layer pipeline complete; awaiting user decision
+  cross_persona: false
+audit_trail:
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:33:55.452+00:00'
+  schema_version: '2.0'
+  diff:
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified 000660.KR as cyclical; awaiting classification confirmation
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:37:00.227+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified COST.US as stalwart; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:39:20.551+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified NVDA.US as fast_grower; computed revenue-based PEG from harness
+    evidence
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.166+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/two_minute_drill_passed
+  - /collected_facts/lynch/thesis_status
+  - /collected_facts/lynch/sell_signals
+  notes: L4 risk review complete — thesis_status=intact; sell_signals_count=3
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.166+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/historical_analogue
+  notes: L5 case review complete — analogue=Hanes 1972-1977
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.166+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/tenbagger_potential
+  - /routing
+  notes: L6 execution ready — tenbagger_score=7.9

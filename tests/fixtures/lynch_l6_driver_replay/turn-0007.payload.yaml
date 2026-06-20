@@ -1,0 +1,192 @@
+schema_version: '2.0'
+session:
+  id: c5a99517-166c-4fbe-9430-d6e4961bdbf9
+  persona_id: peter-lynch
+  created_at: '2026-06-20T04:00:00.000+00:00'
+  updated_at: '2026-06-20T04:30:00.000+00:00'
+  parent_session_id: null
+user:
+  preferences:
+    voice: persona
+    depth: standard
+    language: zh-CN
+    risk_tolerance: unspecified
+intent:
+  primary: screen_stocks
+  target_symbol: PONY.US
+  target_industry: autonomous driving
+  free_text: 刚才聊到一个投资疑问：PONY.US（Pony AI，autonomous driving）值不值得看？现在进入林奇视角，第 1 轮：先读取上下文并接收
+    harness 前置取到的真实市场数据，给出第一轮入口判断。
+state:
+  framework_id: lynch-6-layer
+  position:
+    confirmed_layers:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    current_layer: 6
+  blocked_by: null
+collected_facts:
+  common: {}
+  lynch:
+    classification:
+      status: known
+      value: turnaround
+      produced_by: peter-lynch/perspective
+      data_source: external_longbridge
+      reference: turn-0007.market-data.json classification_evidence longbridge://PONY.US/fundamentals;
+        criteria=eps_ttm<0; confidence=high
+    peg:
+      status: unavailable
+      reason: P/E is unavailable in the Longbridge sidecar, so a PEG calculation cannot
+        be verified even though revenue growth is present.
+      produced_by: peter-lynch/perspective
+      next_skill: external/longbridge
+    peg_method:
+      status: unavailable
+      reason: PEG method was not resolved because verified P/E is missing from turn-0007.market-data.json.
+      produced_by: peter-lynch/perspective
+      next_skill: external/longbridge
+    two_minute_drill_passed:
+      status: known
+      value: true
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0007.market-data.json; pe=None; revenue_yoy_pct=19.96; classification=turnaround
+    thesis_status:
+      status: known
+      value: intact
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0007.market-data.json; revenue_yoy_pct=19.96; revenue_cagr_pct=9.59;
+        pe=None
+    sell_signals:
+      status: known
+      value:
+      - two consecutive quarters with revenue YoY below 15.0%
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0007.market-data.json; derived_from=revenue_yoy+pe+classification
+    tenbagger_potential:
+      status: known
+      value:
+        score: 6.5
+        score_basis: growth_yoy_avg + classification_base − pe_excess
+        next_review_trigger: next quarterly earnings or 15% price move from current
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0007.market-data.json; classification=turnaround; tenbagger_score=6.5
+    historical_analogue:
+      status: known
+      value:
+        case_name: Penn Central 1979
+        year: 1979
+        lynch_action: post-bankruptcy real-estate carve-out
+        outcome_summary: 8x return on hidden asset value
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_perplexity
+      reference: library:peter-lynch-magellan-case-review/data; classification=turnaround;
+        industry=autonomous driving
+routing:
+  next_skill: null
+  fallback_skill: null
+  reason: Lynch 6-layer pipeline complete; awaiting user decision
+  cross_persona: false
+audit_trail:
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:33:55.452+00:00'
+  schema_version: '2.0'
+  diff:
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified 000660.KR as cyclical; awaiting classification confirmation
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:37:00.227+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified COST.US as stalwart; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:39:20.551+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified NVDA.US as fast_grower; computed revenue-based PEG from harness
+    evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:41:16.032+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified KSS.US as asset_play; negative revenue growth makes PEG unavailable
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:44:54.583+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified MU.US as cyclical; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:46:54.882+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified GME.US as turnaround; negative revenue growth makes PEG unavailable
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:49:31.481+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified PONY.US as turnaround; PEG unavailable because P/E is missing
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.412+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/two_minute_drill_passed
+  - /collected_facts/lynch/thesis_status
+  - /collected_facts/lynch/sell_signals
+  notes: L4 risk review complete — thesis_status=intact; sell_signals_count=1
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.412+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/historical_analogue
+  notes: L5 case review complete — analogue=Penn Central 1979
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.412+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/tenbagger_potential
+  - /routing
+  notes: L6 execution ready — tenbagger_score=6.5

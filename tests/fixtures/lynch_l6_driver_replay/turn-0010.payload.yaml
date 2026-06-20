@@ -1,0 +1,230 @@
+schema_version: '2.0'
+session:
+  id: c5a99517-166c-4fbe-9430-d6e4961bdbf9
+  persona_id: peter-lynch
+  created_at: '2026-06-20T04:00:00.000+00:00'
+  updated_at: '2026-06-20T04:30:00.000+00:00'
+  parent_session_id: null
+user:
+  preferences:
+    voice: persona
+    depth: standard
+    language: zh-CN
+    risk_tolerance: unspecified
+intent:
+  primary: screen_stocks
+  target_symbol: MSFT.US
+  target_industry: enterprise software
+  free_text: 刚才聊到一个投资疑问：MSFT.US（Microsoft，enterprise software）值不值得看？现在进入林奇视角，第 1 轮：先读取上下文并接收
+    harness 前置取到的真实市场数据，给出第一轮入口判断。
+state:
+  framework_id: lynch-6-layer
+  position:
+    confirmed_layers:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    current_layer: 6
+  blocked_by: null
+collected_facts:
+  common: {}
+  lynch:
+    classification:
+      status: known
+      value: stalwart
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0010.market-data.json classification_evidence simulator://stable-classification-profile/msft.us;
+        confidence=medium; upgraded_by=peter-lynch/thesis-deepdive; sidecar=turn-0010.market-data.json
+    peg:
+      status: known
+      value: 1.63
+      produced_by: peter-lynch/perspective
+      data_source: external_other
+      reference: turn-0010.market-data.json; pe=22.507891377280856 from longbridge;
+        revenue_growth_pct=13.78 from eastmoney/RPT_USF10_FN_GMAININDICATOR/OPERATE_INCOME
+    peg_method:
+      status: known
+      value: revenue_based
+      produced_by: peter-lynch/perspective
+      data_source: external_other
+      reference: turn-0010.market-data.json; revenue_source=eastmoney; method=P/E
+        divided by revenue_growth_pct
+    two_minute_drill_passed:
+      status: known
+      value: true
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0010.market-data.json; pe=22.507891377280856; revenue_yoy_pct=14.93;
+        classification=stalwart
+    thesis_status:
+      status: known
+      value: intact
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0010.market-data.json; revenue_yoy_pct=14.93; revenue_cagr_pct=13.78;
+        pe=22.507891377280856
+    sell_signals:
+      status: known
+      value:
+      - two consecutive quarters with revenue YoY below 9.9%
+      - forward P/E expansion above 34 without matching EPS growth
+      - price decline above 30% accompanied by dividend cut or buyback freeze
+      - two consecutive operating-margin contractions of >200bps
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0010.market-data.json; derived_from=revenue_yoy+pe+classification
+    tenbagger_potential:
+      status: known
+      value:
+        score: 5.5
+        score_basis: growth_yoy_avg + classification_base − pe_excess
+        next_review_trigger: next quarterly earnings or 15% price move from current
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_longbridge
+      reference: turn-0010.market-data.json; classification=stalwart; tenbagger_score=5.5
+    historical_analogue:
+      status: known
+      value:
+        case_name: Coca-Cola 1981-1987
+        year: 1981
+        lynch_action: core Magellan holding
+        outcome_summary: 5x return on global expansion + brand moat
+      produced_by: peter-lynch/thesis-deepdive
+      data_source: external_perplexity
+      reference: library:peter-lynch-magellan-case-review/data; classification=stalwart;
+        industry=enterprise software
+routing:
+  next_skill: null
+  fallback_skill: null
+  reason: Lynch 6-layer pipeline complete; awaiting user decision
+  cross_persona: false
+audit_trail:
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:33:55.452+00:00'
+  schema_version: '2.0'
+  diff:
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified 000660.KR as cyclical; awaiting classification confirmation
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:37:00.227+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified COST.US as stalwart; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:39:20.551+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified NVDA.US as fast_grower; computed revenue-based PEG from harness
+    evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:41:16.032+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified KSS.US as asset_play; negative revenue growth makes PEG unavailable
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:44:54.583+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified MU.US as cyclical; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:46:54.882+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified GME.US as turnaround; negative revenue growth makes PEG unavailable
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:49:31.481+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified PONY.US as turnaround; PEG unavailable because P/E is missing
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:52:38.497+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified PDD.US as fast_grower; computed revenue-based PEG from harness
+    evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:55:29.899+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified AAPL.US as stalwart; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/perspective
+  timestamp: '2026-06-19T15:57:32.019+00:00'
+  schema_version: '2.0'
+  diff:
+  - /session/updated_at
+  - /intent
+  - /state/position
+  - /collected_facts/lynch
+  - /routing
+  notes: classified MSFT.US as stalwart; computed revenue-based PEG from harness evidence
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.594+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/two_minute_drill_passed
+  - /collected_facts/lynch/thesis_status
+  - /collected_facts/lynch/sell_signals
+  notes: L4 risk review complete — thesis_status=intact; sell_signals_count=4
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.594+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/historical_analogue
+  notes: L5 case review complete — analogue=Coca-Cola 1981-1987
+- skill: peter-lynch/thesis-deepdive
+  timestamp: '2026-06-20T04:29:12.594+00:00'
+  schema_version: '2.0'
+  diff:
+  - /state/position
+  - /collected_facts/lynch/tenbagger_potential
+  - /routing
+  notes: L6 execution ready — tenbagger_score=5.5
