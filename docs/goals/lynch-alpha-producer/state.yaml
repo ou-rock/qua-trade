@@ -1,0 +1,253 @@
+# GoalBuddy v2 state.yaml
+version: 2
+
+goal:
+  title: "Lynch Alpha Producer"
+  slug: "lynch-alpha-producer"
+  kind: existing_plan
+  tranche: "Create the first local production tranche of the Lynch Alpha Producer module, including docs, config, scripts, practiced outputs, candidate artifacts, self-assessment, lifecycle proposal, and final report."
+  status: done
+  oracle:
+    signal: "Generated module files and outputs match the requested paths, QUA-Trade V3 artifact evidence shape, and non-executing producer boundary."
+    cadence: "after the main Worker package and at final audit"
+    final_proof: "Fresh verification commands pass, required files exist, failures are retained, at least one CandidateArtifact YAML is complete, and final audit records full_outcome_complete: true."
+  intake:
+    original_request: "把 Alpha Producer 打造成 Lynch handoff 系列中的生产模块，产出可交给 QUA-Trade V3 验收的 CandidateArtifact。"
+    interpreted_outcome: "Build a non-executing Lynch alpha producer module that generates, validates, preserves, and packages candidate alpha evidence for QUA-Trade V3."
+    input_shape: existing_plan
+    audience: "QUA-Trade V3 validator consumers and Lynch handoff maintainers"
+    authority: requested
+    proof_type: artifact
+    completion_proof: "Required module paths, goal doc, ideas, practiced candidates, CandidateArtifact YAML, ProducerSelfAssessment, AlphaLifecycleProposal, and final report exist and validate."
+    likely_misfire: "Producing a trading recommendation or broker/execution workflow instead of a deterministic evidence package for QUA-Trade."
+    blind_spots_considered:
+      - "QUA-Trade owns verdicts and lifecycle eligibility; producer owns alpha evidence packaging."
+      - "Small-account target_aum and capacity closure must be explicit."
+      - "Failed candidates must be durable outputs, not hidden research waste."
+      - "Current CandidateArtifact shape is documented in architecture prose, so the producer must keep its emitted schema explicit."
+    existing_plan_facts:
+      - "/Users/pedan/codex.md must be read before edits."
+      - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/goal.md is required."
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/SKILL.md is required."
+      - "At least 8 alpha ideas are required across structural, behavioral, statistical, and execution-advantage categories."
+      - "3 to 5 small-account candidates must be practice-validated."
+      - "Default target_aum <= 100,000 USD."
+      - "At least one CandidateArtifact YAML is required."
+      - "ProducerSelfAssessment, AlphaLifecycleProposal, preserved failures, and report.md are required."
+
+rules:
+  pm_owns_state: true
+  one_active_task: true
+  max_write_workers: 1
+  no_implementation_without_worker_or_pm_task: true
+  no_completion_without_judge_or_pm_audit: true
+  planning_is_not_completion: true
+  queued_required_worker_blocks_completion: true
+  continuous_until_full_outcome: true
+  missing_input_or_credentials_do_not_stop_goal: true
+  preserve_and_validate_existing_plan: true
+  intake_misfire_must_be_audited: true
+  goal_pressure_requires_oracle: true
+  no_completion_on_weak_proof: true
+  slice_policy:
+    max_consecutive_tiny_tasks: 2
+    prefer_vertical_slices: true
+    judge_picks_largest_safe_slice: true
+    worker_completes_whole_slice: true
+
+agents:
+  scout: installed
+  worker: installed
+  judge: installed
+
+visual_board:
+  selected: local
+  local:
+    status: live
+    url: "http://goalbuddy.localhost:41737/lynch-alpha-producer/"
+    command: "npx goalbuddy board docs/goals/lynch-alpha-producer"
+
+active_task: null
+
+tasks:
+  - id: T001
+    type: scout
+    assignee: Scout
+    status: done
+    reasoning_hint: default
+    objective: "Map the QUA-Trade V3 artifact shape, existing Lynch skill conventions, required paths, and verification commands before implementation."
+    inputs:
+      - "/Users/pedan/codex.md"
+      - "/Users/pedan/qua-trade/low_coupling_architecture_zh.md"
+      - "/Users/pedan/qua-trade/low_coupling_architecture.md"
+      - "/Users/pedan/qua-trade/output/pdf/qua-trade-low-coupling-acceptance-architecture-zh.pdf"
+      - "/Users/pedan/.kiro/skills/peter-lynch-*/SKILL.md"
+      - "/Users/pedan/qua-trade/docs/quant_trading_acceptance"
+    constraints:
+      - "Read-only."
+      - "Do not edit implementation files."
+      - "Prefer concrete file-path evidence."
+    expected_output:
+      - "Artifact-shape findings"
+      - "Module-convention findings"
+      - "Verification commands"
+      - "Approved Worker scope"
+    receipt:
+      result: done
+      summary: "Mapped the producer boundary, candidate artifact shape, local data, dependencies, and verification surface. QUA-Trade V3 expects immutable CandidateArtifact evidence with schema_version, source, candidate_hash, alpha_class, evidence fields, capacity, residual-risk, validity, audit refs, and lifecycle refs. Producer must not emit orders or acceptance verdicts."
+      evidence:
+        - "/Users/pedan/codex.md read before edits; task is in Lynch SKILL.md scope."
+        - "/Users/pedan/qua-trade/low_coupling_architecture_zh.md defines CandidateArtifact, AcceptanceVerdict, AlphaLifecycleRecord, failure handling, and non-executability."
+        - "/Users/pedan/qua-trade/low_coupling_architecture.md section 5.2-5.7 mirrors the QUA-Trade V3 artifact shape in English."
+        - "/Users/pedan/qua-trade/data/quant_trading_acceptance/us_daily_2021_2024/manifest.json covers SPY/QQQ/AAPL/MSFT from 2021-01-04 through 2024-12-31 with 4020 rows."
+        - "Python modules available: yaml 6.0.3, jsonschema 4.25.1, pydantic 2.12.5."
+        - "PDF reference exists at /Users/pedan/qua-trade/output/pdf/qua-trade-low-coupling-acceptance-architecture-zh.pdf, but Poppler and pypdf are unavailable; markdown architecture docs were used as primary source."
+        - "Existing Lynch skills use SKILL.md front matter, explicit workflow, hard output boundaries, and handoff-protocol discipline."
+      approved_worker_scope:
+        - "Create non-executing producer module docs, data config, Python scripts, generated markdown/YAML outputs, practiced candidates, and report."
+        - "Use local deterministic calculations over QUA-Trade fixture data where practical."
+        - "Do not update QUA-Trade validators, manifests, shared Lynch schemas, persona registry, or broker surfaces in this tranche."
+  - id: T002
+    type: worker
+    assignee: Worker
+    status: done
+    reasoning_hint: default
+    objective: "Create the Lynch Alpha Producer module and generated outputs as one coherent local production slice."
+    allowed_files:
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/SKILL.md"
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/data/*"
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/*"
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/*"
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/*"
+      - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/*"
+      - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/goal.md"
+      - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/state.yaml"
+    verify:
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/test_alpha_producer.py"
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/practice_candidates.py --module-root /Users/pedan/.kiro/skills/peter-lynch-alpha-producer --qua-trade-root /Users/pedan/qua-trade"
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/validate_candidate_artifact.py /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/*.yaml"
+      - "python3 /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/health_check.py"
+    stop_if:
+      - "Need to place real trades, connect to broker, or output broker order payloads."
+      - "Need to modify QUA-Trade validator behavior, manifests, persona registry, or shared handoff schemas."
+      - "CandidateArtifact prose and local validator cannot be reconciled without changing QUA-Trade contracts."
+      - "Verification fails twice for the same unexplained reason."
+    receipt:
+      result: done
+      changed_files:
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/SKILL.md"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/data/alpha_ideas.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/data/producer_config.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/alpha_producer_core.py"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/practice_candidates.py"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/test_alpha_producer.py"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/validate_candidate_artifact.py"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/alpha_ideas.md"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/producer_self_assessment.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/alpha_lifecycle_proposal.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/report.md"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/alpha-structural-quality-trend.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/alpha-behavioral-panic-reversal.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/alpha-statistical-aapl-msft-pair-reversion.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/alpha-execution-volatility-cash-filter.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates/alpha-structural-month-end-liquidity.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/alpha-structural-quality-trend.yaml"
+        - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/goal.md"
+        - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/state.yaml"
+      summary: "Created the non-executing Lynch Alpha Producer module. The module defines inputs/outputs/prohibitions/workflow in SKILL.md, provides a config and 8 alpha ideas across structural, behavioral, statistical, and execution-advantage categories, practice-validates 5 small-account candidates, retains 4 failed candidates with reasons, packages 1 complete CandidateArtifact YAML, and writes ProducerSelfAssessment, AlphaLifecycleProposal, alpha_ideas.md, and report.md."
+      generated_counts:
+        ideas: 8
+        practiced_candidates: 5
+        candidate_artifacts: 1
+        practice_status_counts:
+          pass: 1
+          fail: 4
+      commands:
+        - cmd: "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/test_alpha_producer.py"
+          status: pass
+          output: "Ran 4 tests in 0.002s; OK"
+        - cmd: "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/practice_candidates.py --module-root /Users/pedan/.kiro/skills/peter-lynch-alpha-producer --qua-trade-root /Users/pedan/qua-trade"
+          status: pass
+          output: "ideas=8 practiced=5 packaged=1; status_counts={'pass': 1, 'fail': 4}"
+        - cmd: "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/validate_candidate_artifact.py /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/*.yaml"
+          status: pass
+          output: "alpha-structural-quality-trend.yaml: PASS"
+        - cmd: "node /Users/pedan/.agents/skills/goalbuddy/scripts/check-goal-state.mjs /Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/state.yaml"
+          status: pass
+          output: "ok=true while active_task=T002"
+        - cmd: "bash /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/validate_changes.sh"
+          status: pass
+          output: "passed: 12; failed: 0"
+        - cmd: "python3 /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/health_check.py"
+          status: pass
+          output: "All 7 SKILL.md files healthy."
+        - cmd: "python3 /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/state_helper.py status"
+          status: pass
+          output: "ambient persistence ON; active session 46920c5a (peter-lynch)"
+        - cmd: "git -C /Users/pedan/qua-trade diff --check"
+          status: pass
+          output: "no whitespace errors"
+      residual_notes:
+        - "PDF reference exists but Poppler and pypdf were unavailable; markdown architecture docs were used as primary source."
+        - "No QUA-Trade validator, manifest, persona registry, shared handoff schema, broker, or order-execution file was changed."
+  - id: T999
+    type: judge
+    assignee: Judge
+    status: done
+    reasoning_hint: default
+    objective: "Audit whether the generated module satisfies the original Lynch Alpha Producer outcome."
+    inputs:
+      - "All task receipts"
+      - "Current file tree"
+      - "Fresh verification output"
+      - "Final report"
+    constraints:
+      - "Do not implement."
+      - "Reject completion if any required artifact is missing."
+      - "Reject completion if failures are hidden or no CandidateArtifact YAML exists."
+      - "Reject completion if output implies trade execution or investment advice."
+    expected_output:
+      - "complete | not_complete"
+      - "full_outcome_complete: true | false"
+      - "missing evidence"
+      - "next task if not complete"
+    receipt:
+      result: done
+      decision: complete
+      full_outcome_complete: true
+      rationale: "The original outcome is satisfied: the requested goal document exists, the Alpha Producer module exists at the requested path, the module is explicitly non-executing, 8 ideas cover the required categories, 5 small-account candidates were practice-validated with target_aum <= USD 100000, failed candidates were retained with reasons, one complete CandidateArtifact YAML validates locally, and ProducerSelfAssessment, AlphaLifecycleProposal, and report.md were generated."
+      direct_modified_files:
+        - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/goal.md"
+        - "/Users/pedan/qua-trade/docs/goals/lynch-alpha-producer/state.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/**"
+      indirectly_affected_files_validated:
+        - "/Users/pedan/.kiro/skills/peter-lynch/_manifest.yaml"
+        - "/Users/pedan/.kiro/skills/_shared/persona-registry.yaml"
+        - "/Users/pedan/.kiro/skills/_shared/handoff-protocol/contract/schemas/core.schema.json"
+        - "/Users/pedan/.kiro/skills/_shared/handoff-protocol/contract/schemas/extensions/lynch.schema.json"
+        - "/Users/pedan/.kiro/state/current via state_helper.py status"
+      evidence_paths:
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/alpha_ideas.md"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/practiced_candidates"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/alpha-structural-quality-trend.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/producer_self_assessment.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/alpha_lifecycle_proposal.yaml"
+        - "/Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/report.md"
+      missing_evidence: []
+      remaining_considerations:
+        - "Future work can register this skill in the Lynch manifest if the user wants routing integration; this tranche intentionally avoided manifest/schema changes."
+        - "Future QUA-Trade work can add a formal CandidateArtifact JSON Schema and have this producer consume it."
+
+checks:
+  dirty_fingerprint: "qua-trade main ahead 8; unrelated untracked docs/validator_role.md observed before this goal"
+  last_verification:
+    result: pass
+    task: T999
+    commands:
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/test_alpha_producer.py"
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/practice_candidates.py --module-root /Users/pedan/.kiro/skills/peter-lynch-alpha-producer --qua-trade-root /Users/pedan/qua-trade"
+      - "python3 /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/scripts/validate_candidate_artifact.py /Users/pedan/.kiro/skills/peter-lynch-alpha-producer/outputs/candidate_artifacts/*.yaml"
+      - "bash /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/validate_changes.sh"
+      - "python3 /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/health_check.py"
+      - "python3 /Users/pedan/.kiro/skills/_shared/handoff-protocol/harness/state_helper.py status"
+      - "git -C /Users/pedan/qua-trade diff --check"
