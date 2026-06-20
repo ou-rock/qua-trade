@@ -58,6 +58,10 @@ class AcceptanceVerdict(BaseModel):
     verdict: Literal["PASS", "CONDITIONAL", "FAIL"] = Field(..., description="qua-trade 最终验收结论")
     findings: List[Dict[str, str]] = Field(default_factory=list, description="失败或条件通过原因")
     scorecard: Dict[str, Any] = Field(default_factory=dict, description="X/Y/Z 分数卡")
+    lynch_session_payload: Optional[Dict[str, Any]] = Field(
+        None,
+        description="原始 Lynch conversation_simulator schema 2.0 payload，透传不再建模",
+    )
 
 class OrderRequest(BaseModel):
     order_id: str = Field(..., description="系统内部订单唯一 ID")

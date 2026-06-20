@@ -26,6 +26,20 @@
       "description": "X/Y/Z 分数卡",
       "title": "Scorecard",
       "type": "object"
+    },
+    "lynch_session_payload": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "原始 Lynch conversation_simulator schema 2.0 payload，透传不再建模",
+      "title": "Lynch Session Payload"
     }
   },
   "required": [

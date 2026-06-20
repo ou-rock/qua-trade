@@ -11,10 +11,14 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import re
+import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,13 +35,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional debug/test path where the last /evaluate request payload is written.",
     )
     parser.add_argument("--force-refresh", action="store_true", help="Ask handoff-protocol to bypass caches.")
+    parser.add_argument(
+        "--simulator-cwd",
+        help="Working directory used when spawning conversation_simulator. Defaults to handoff-root's grandparent (skills root).",
+    )
     return parser
 
 
 class HandoffAdapter:
-    def __init__(self, handoff_root: Path, *, force_refresh: bool = False):
+    def __init__(
+        self,
+        handoff_root: Path,
+        *,
+        force_refresh: bool = False,
+        simulator_cwd: Path | None = None,
+    ):
         self.handoff_root = handoff_root
         self.force_refresh = force_refresh
+        self.simulator_cwd = simulator_cwd or handoff_root.parent.parent
         sys.path.insert(0, str(handoff_root))
         self.business_profile = importlib.import_module("providers.market_data.business_profile")
 
@@ -109,6 +124,109 @@ class HandoffAdapter:
             if isinstance(rows, list)
         }
 
+    def simulate_dialog(self, payload: dict[str, Any]) -> dict[str, Any]:
+        engine = str(payload.get("engine") or "codex")
+        turns = int(payload.get("turns") or 1)
+        label = str(payload.get("label") or "qua-trade-dialog")
+        codex_timeout = int(payload.get("codex_timeout") or 420)
+        codex_command = str(
+            payload.get("codex_command")
+            or f"codex exec --ephemeral --cd {self.simulator_cwd} --sandbox read-only -"
+        )
+        extra_flags = [str(flag) for flag in (payload.get("extra_flags") or [])]
+
+        simulator = self.handoff_root / "harness" / "simulator" / "conversation_simulator.py"
+        if not simulator.is_file():
+            return {"status": "failed", "reason": f"conversation_simulator not found at {simulator}"}
+
+        argv = [
+            sys.executable,
+            str(simulator),
+            "run",
+            "--engine",
+            engine,
+            "--turns",
+            str(turns),
+            "--label",
+            label,
+        ]
+        if engine == "codex":
+            argv += ["--codex-command", codex_command, "--codex-timeout", str(codex_timeout)]
+        argv += extra_flags
+
+        try:
+            proc = subprocess.run(
+                argv,
+                cwd=str(self.simulator_cwd),
+                capture_output=True,
+                text=True,
+                timeout=codex_timeout * max(turns, 1) + 60,
+            )
+        except subprocess.TimeoutExpired as exc:
+            return {
+                "status": "failed",
+                "reason": "conversation_simulator timed out",
+                "stderr": (exc.stderr or "") if isinstance(exc.stderr, str) else "",
+            }
+
+        run_dir, valid_turns, invalid_turns, elapsed = self._parse_simulator_stdout(proc.stdout)
+        if proc.returncode != 0 or run_dir is None:
+            return {
+                "status": "failed",
+                "reason": f"simulator exit={proc.returncode}",
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+                "run_dir": run_dir,
+            }
+
+        latest_payload = self._load_latest_payload(Path(run_dir))
+        return {
+            "status": "ok",
+            "engine": engine,
+            "run_dir": run_dir,
+            "valid_turns": valid_turns,
+            "invalid_turns": invalid_turns,
+            "elapsed": elapsed,
+            "latest_payload": latest_payload,
+        }
+
+    @staticmethod
+    def _parse_simulator_stdout(
+        stdout: str,
+    ) -> tuple[str | None, int, int, str | None]:
+        run_dir: str | None = None
+        valid = invalid = 0
+        elapsed: str | None = None
+        for line in stdout.splitlines():
+            if line.startswith("run="):
+                run_dir = line.split("=", 1)[1].strip()
+            if line.startswith("summary "):
+                parts: dict[str, str] = {}
+                for token in line.split()[1:]:
+                    if "=" in token:
+                        key, value = token.split("=", 1)
+                        parts[key] = value
+                valid = int(parts.get("valid", "0"))
+                invalid = int(parts.get("invalid", "0"))
+                elapsed = parts.get("elapsed")
+                if "run" in parts:
+                    run_dir = parts["run"]
+        return run_dir, valid, invalid, elapsed
+
+    @staticmethod
+    def _load_latest_payload(run_dir: Path) -> dict[str, Any] | None:
+        if not run_dir.is_dir():
+            return None
+        files = sorted(
+            f for f in run_dir.glob("turn-*.payload.yaml")
+            if re.fullmatch(r"turn-\d+\.payload\.yaml", f.name)
+        )
+        if not files:
+            return None
+        with files[-1].open("r", encoding="utf-8") as fh:
+            loaded = yaml.safe_load(fh)
+        return loaded if isinstance(loaded, dict) else None
+
 
 class Handler(BaseHTTPRequestHandler):
     adapter: HandoffAdapter
@@ -123,18 +241,24 @@ class Handler(BaseHTTPRequestHandler):
                 "status": "ok",
                 "service": "handoff-protocol-adapter",
                 "schema_version": "1.0",
-                "capabilities": ["decision.evaluate"],
+                "capabilities": ["decision.evaluate", "dialog.simulate"],
             }
         )
 
     def do_POST(self) -> None:
-        if self.path != "/evaluate":
-            self.send_error(404)
+        if self.path == "/evaluate":
+            payload = self._read_json()
+            if self.capture_path is not None:
+                self.capture_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            self._send_json(self.adapter.evaluate(payload))
             return
-        payload = self._read_json()
-        if self.capture_path is not None:
-            self.capture_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        self._send_json(self.adapter.evaluate(payload))
+        if self.path == "/simulate-dialog":
+            payload = self._read_json()
+            if self.capture_path is not None:
+                self.capture_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            self._send_json(self.adapter.simulate_dialog(payload))
+            return
+        self.send_error(404)
 
     def log_message(self, format: str, *args: Any) -> None:
         return
@@ -157,7 +281,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(args: argparse.Namespace) -> None:
-    Handler.adapter = HandoffAdapter(Path(args.handoff_root), force_refresh=args.force_refresh)
+    Handler.adapter = HandoffAdapter(
+        Path(args.handoff_root),
+        force_refresh=args.force_refresh,
+        simulator_cwd=Path(args.simulator_cwd) if args.simulator_cwd else None,
+    )
     Handler.capture_path = Path(args.capture_path) if args.capture_path else None
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"handoff-protocol adapter listening on http://{args.host}:{server.server_port}", flush=True)

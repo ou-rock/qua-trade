@@ -5,6 +5,7 @@ from pathlib import Path
 
 from qua_trade.reference.simulator import SimulationRunError, run_from_config_path
 from qua_trade.suites.decision.handoff_bridge import run_handoff_evaluation
+from qua_trade.suites.decision.sim_run_ingest import ingest_run_dir, write_verdicts_json
 from qua_trade.suites.simulation.http_suite import run_http_simulation_acceptance
 
 
@@ -40,6 +41,13 @@ def build_parser() -> argparse.ArgumentParser:
     simulation_http_parser.add_argument("--target", required=True, help="Base URL for the candidate simulation API.")
     simulation_http_parser.add_argument("--config", required=True, help="Path to simulation_config JSON.")
     simulation_http_parser.add_argument("--timeout-sec", type=float, default=5.0)
+
+    ingest_parser = subparsers.add_parser(
+        "ingest-sim-run",
+        help="Ingest a Lynch conversation_simulator sim-run directory into per-turn AcceptanceVerdict records.",
+    )
+    ingest_parser.add_argument("--run-dir", required=True, help="Path to a sim-runs/<ts>-<label> directory.")
+    ingest_parser.add_argument("--out", help="Optional path to write the full verdicts JSON; summary always prints to stdout.")
     return parser
 
 
@@ -99,6 +107,18 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result["verdict"] != "FAIL" else 2
+
+    if args.command == "ingest-sim-run":
+        result = ingest_run_dir(Path(args.run_dir))
+        write_verdicts_json(result, Path(args.out) if args.out else None)
+        summary = {
+            "run_dir": result["run_dir"],
+            "total_turns": result["total_turns"],
+            "summary": result["summary"],
+            "scorecard": result["scorecard"],
+        }
+        print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
+        return 0 if result["summary"]["FAIL"] == 0 else 2
 
     parser.print_help()
     return 0
